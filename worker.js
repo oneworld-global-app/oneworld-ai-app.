@@ -62,10 +62,12 @@ export default {
       const result = await response.json();
 
       if (!response.ok) {
-        return json({
-          error: "Gemini gagal memproses pesan."
-        }, 502);
-      }
+  return json({
+    error: "Gemini API Error",
+    status: response.status,
+    details: result
+  }, 502);
+}
 
       const reply = result.steps
         ?.filter(step => step.type === "model_output")
