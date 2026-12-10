@@ -53,7 +53,8 @@ export default {
             "x-goog-api-key": env.GEMINI_API_KEY
           },
           body: JSON.stringify({
-            model: "gemini-3.8-flash",
+  model: "gemini-3.8-flash",
+  thinking_level: "LOW",
 
             system_instruction: `
 Kamu adalah OneWorld AI.
