@@ -53,7 +53,7 @@ export default {
             "x-goog-api-key": env.GEMINI_API_KEY
           },
           body: JSON.stringify({
-  model: "gemini-3.8-flash",
+  model: "gemini-3.5-flash-lite",
 generation_config: {
   thinking_level: "low"
 },
