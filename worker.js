@@ -54,7 +54,9 @@ export default {
           },
           body: JSON.stringify({
   model: "gemini-3.8-flash",
-  thinking_level: "LOW",
+generation_config: {
+  thinking_level: "low"
+},
 
             system_instruction: `
 Kamu adalah OneWorld AI.
