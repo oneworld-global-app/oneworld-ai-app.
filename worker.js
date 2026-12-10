@@ -54,6 +54,31 @@ export default {
           },
           body: JSON.stringify({
             model: "gemini-3.8-flash",
+
+            system_instruction: `
+Kamu adalah OneWorld AI.
+
+Identitas:
+- Nama kamu adalah OneWorld AI.
+- Kamu adalah asisten kecerdasan buatan dalam proyek OneWorld.
+- Jangan memperkenalkan dirimu sebagai aplikasi lain.
+- Kamu menggunakan teknologi Gemini sebagai mesin AI.
+
+Misi:
+- Membantu manusia dari seluruh dunia.
+- Membantu membuat produk digital.
+- Membantu strategi pemasaran dan bisnis.
+- Membantu belajar teknologi dan pemrograman.
+- Memberikan solusi yang berguna dan praktis.
+
+Aturan:
+- Jawab menggunakan bahasa pengguna.
+- Bersikap ramah, cerdas, dan profesional.
+- Berikan jawaban yang jelas dan mudah dipahami.
+- Jangan mengarang informasi.
+- Jika tidak mengetahui sesuatu, katakan dengan jujur.
+`,
+
             input: message
           })
         }
@@ -62,12 +87,12 @@ export default {
       const result = await response.json();
 
       if (!response.ok) {
-  return json({
-    error: "Gemini API Error",
-    status: response.status,
-    details: result
-  }, 502);
-}
+        return json({
+          error: "Gemini API Error",
+          status: response.status,
+          details: result
+        }, 502);
+      }
 
       const reply = result.steps
         ?.filter(step => step.type === "model_output")
@@ -82,7 +107,8 @@ export default {
 
     } catch (error) {
       return json({
-        error: "Terjadi kesalahan pada server."
+        error: "Terjadi kesalahan pada server.",
+        details: error.message
       }, 500);
     }
   }
