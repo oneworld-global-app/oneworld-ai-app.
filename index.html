@@ -3,356 +3,198 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06132d">
+<meta name="theme-color" content="#050b20">
 <title>OneWorld AI</title>
 <style>
-:root{
-  --bg:#041027;--sidebar:#06132b;--panel:rgba(10,28,62,.78);
-  --panel2:rgba(13,39,82,.78);--line:rgba(75,151,255,.28);
-  --text:#eef6ff;--muted:#a8bddb;--blue:#168cff;--cyan:#48d7ff;
-}
+:root{--bg:#050b20;--panel:rgba(9,19,48,.78);--line:rgba(116,164,255,.22);--blue:#4da8ff;--cyan:#78dcff;--text:#edf5ff;--muted:#9aaccb}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text)}
-body{overflow:hidden}
-button,textarea,input{font:inherit}
-button{color:inherit}
-.app{height:100dvh;min-height:0;display:flex;position:relative;overflow:hidden;background:
- radial-gradient(ellipse at 70% 35%,rgba(0,107,255,.20),transparent 42%),
- radial-gradient(ellipse at 46% 70%,rgba(0,55,145,.25),transparent 48%),
- linear-gradient(135deg,#030b1d,#071a3b 58%,#02091b)}
-/* Nebula glow and stars */
-.space-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.space-bg:before{content:"";position:absolute;inset:-15%;background:
- radial-gradient(ellipse at 23% 34%,rgba(0,111,255,.34),transparent 19%),
- radial-gradient(ellipse at 77% 27%,rgba(0,155,255,.30),transparent 21%),
- radial-gradient(ellipse at 52% 53%,rgba(35,78,205,.22),transparent 27%),
- radial-gradient(ellipse at 86% 72%,rgba(0,111,255,.20),transparent 18%);
- filter:blur(25px);opacity:.95}
-.stars{position:absolute;inset:0;background-image:
- radial-gradient(2px 2px at 8% 16%,#bceaff 60%,transparent 100%),
- radial-gradient(1px 1px at 18% 71%,#fff 60%,transparent 100%),
- radial-gradient(2px 2px at 31% 27%,#72caff 60%,transparent 100%),
- radial-gradient(1px 1px at 47% 13%,#fff 60%,transparent 100%),
- radial-gradient(2px 2px at 63% 39%,#a9e4ff 60%,transparent 100%),
- radial-gradient(1px 1px at 76% 17%,#fff 60%,transparent 100%),
- radial-gradient(2px 2px at 91% 43%,#8bd6ff 60%,transparent 100%),
- radial-gradient(1px 1px at 84% 83%,#fff 60%,transparent 100%),
- radial-gradient(1px 1px at 38% 84%,#fff 60%,transparent 100%),
- radial-gradient(2px 2px at 12% 48%,#8bd6ff 60%,transparent 100%);
- opacity:.65}
-.planet-horizon{position:absolute;width:125%;height:38%;left:-12%;bottom:-25%;border-radius:50% 50% 0 0;
- background:radial-gradient(ellipse at 50% 0%,rgba(33,145,255,.35),transparent 14%),linear-gradient(180deg,rgba(8,52,119,.8),rgba(2,12,35,.96));
- border-top:2px solid rgba(80,190,255,.8);box-shadow:0 -10px 45px rgba(0,126,255,.30),inset 0 18px 45px rgba(0,130,255,.14)}
-.sidebar{width:40vw;max-width:360px;min-width:250px;position:fixed;inset:0 0 0 auto;z-index:30;background:rgba(3,13,32,.97);border-left:1px solid var(--line);backdrop-filter:blur(22px);display:flex;flex-direction:column;padding:20px 14px 14px;min-height:0;transform:translateX(105%);transition:transform .24s ease;box-shadow:-18px 0 50px #0008}
-.sidebar.open{transform:translateX(0)}
-.brand{display:flex;align-items:center;gap:12px;padding:3px 8px 22px}
-.brand-orb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:radial-gradient(circle at 35% 28%,#b9f4ff,#167ce8 36%,#071b50 72%);box-shadow:0 0 20px #168cff88,inset 0 0 12px #b6eeff88}
-.brand-name{font-size:20px;font-weight:800;letter-spacing:-.5px}
-.brand-tag{font-size:11px;color:#b4c8e7;margin-top:3px}
-.new-chat{width:100%;border:1px solid #46baff;border-radius:13px;padding:13px 14px;text-align:center;font-weight:700;background:linear-gradient(110deg,#0878ef,#0641a4);box-shadow:0 0 18px #078cff66,inset 0 1px #ffffff40;cursor:pointer;margin-bottom:17px}
-.nav{display:grid;gap:6px}
-.nav-btn{display:flex;align-items:center;gap:14px;padding:12px 13px;border:1px solid transparent;border-radius:11px;background:transparent;text-align:left;color:#d3e3fa;cursor:pointer;font-size:14px}
-.nav-btn .ico{width:22px;text-align:center;font-size:18px}
-.nav-btn:hover,.nav-btn.active{background:linear-gradient(90deg,rgba(18,104,222,.32),rgba(19,45,91,.48));border-color:rgba(71,160,255,.20)}
-.nav-btn.active{box-shadow:inset 3px 0 #3cc6ff}
-.side-spacer{flex:1;min-height:14px}
-.side-promo{border:1px solid #167de9;border-radius:18px;padding:15px 12px;text-align:center;background:radial-gradient(circle at 50% 0%,rgba(16,137,255,.42),transparent 58%),rgba(5,23,57,.75);box-shadow:0 0 20px #087bff30;margin:10px 0 14px}
-.side-promo .earth{font-size:42px;filter:drop-shadow(0 0 12px #159cff)}
-.side-promo strong{display:block;font-size:14px;margin:5px 0}
-.side-promo p{font-size:12px;color:#c5d8f2;line-height:1.5;margin:0}
-.online{font-size:11px;color:#c1d2eb;margin-top:10px}.online:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#21e6a2;margin-right:6px;box-shadow:0 0 9px #21e6a2}
-.profile{border-top:1px solid var(--line);padding:13px 5px 0;display:flex;align-items:center;gap:10px;color:#dceaff;font-size:13px}
-.avatar{width:34px;height:34px;border:1px solid #5279a9;border-radius:50%;display:grid;place-items:center;background:#10274a}
-.profile-name{flex:1}
-.main{position:relative;z-index:1;min-width:0;flex:1;display:flex;flex-direction:column;height:100%;min-height:0}
-.topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid rgba(78,139,216,.12);background:rgba(3,13,32,.18);backdrop-filter:blur(8px)}
-.top-left{display:flex;align-items:center;gap:12px}.top-title{font-size:14px;font-weight:700;color:#dceaff}
-.top-actions{display:flex;gap:10px}.top-icon,.menu-toggle{width:38px;height:36px;border-radius:12px;border:1px solid var(--line);background:rgba(11,33,70,.65);cursor:pointer}
-.menu-toggle{display:block}
-.content{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:24px 24px 0}
-.home{width:min(100%,920px);margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 0 26px}
-.hero-earth{font-size:clamp(65px,10vw,112px);line-height:1.1;filter:drop-shadow(0 0 12px #4ac9ff) drop-shadow(0 0 28px #087cff);margin-bottom:2px}
-.home h1{font-size:clamp(34px,5vw,58px);letter-spacing:-2px;margin:0 0 8px;font-weight:850;text-shadow:0 0 22px #147de866}
-.home h1 span{color:#42c9ff}
-.home-sub{font-size:clamp(15px,2vw,21px);color:#c3d7f4;margin:0 0 30px}
-.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;width:100%;margin-bottom:28px}
-.quick-card{min-height:112px;border:1px solid rgba(73,147,255,.34);border-radius:19px;background:linear-gradient(145deg,rgba(13,40,88,.88),rgba(5,20,49,.85));box-shadow:0 10px 28px rgba(0,0,0,.15),inset 0 1px rgba(255,255,255,.06);display:flex;align-items:center;gap:14px;text-align:left;padding:18px;cursor:pointer;transition:.18s}
-.quick-card:hover{transform:translateY(-3px);border-color:#3cbaff;box-shadow:0 0 22px #087bff3b}
-.quick-ico{font-size:29px;min-width:36px;text-align:center}
-.quick-card strong{display:block;font-size:14px;margin-bottom:6px}
-.quick-card small{font-size:12px;color:#b5c9e7;line-height:1.45}
-.chat-content{width:min(100%,850px);margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:10px 0 25px}
-.message{display:flex;gap:12px;align-items:flex-start;line-height:1.7;font-size:14px}
-.msg-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#176ed0,#0a2454);border:1px solid #3e9eff88;box-shadow:0 0 12px #087bff30}
-.msg-bubble{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:0;border-radius:0;background:transparent;border:0;line-height:1.75}
-.message.user .msg-bubble{padding:10px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(17,92,183,.92),rgba(20,62,135,.92));border:1px solid rgba(93,174,255,.34);box-shadow:0 5px 18px rgba(0,76,180,.18)}
-.msg-bubble p{margin:0 0 10px}.msg-bubble p:last-child{margin-bottom:0}
-.msg-bubble h1,.msg-bubble h2,.msg-bubble h3{margin:14px 0 7px;line-height:1.3}
-.msg-bubble ul,.msg-bubble ol{margin:7px 0;padding-left:24px}.msg-bubble li{margin:4px 0}
-.msg-bubble strong{font-weight:800;color:#fff}.msg-bubble em{font-style:italic;color:#d7eaff}
-.msg-bubble code{font-family:ui-monospace,SFMono-Regular,monospace;background:rgba(0,0,0,.28);border:1px solid rgba(120,170,230,.2);padding:2px 5px;border-radius:5px;font-size:.92em}
-.msg-bubble pre{overflow-x:auto;padding:12px;border-radius:10px;background:#020918;border:1px solid rgba(90,150,230,.25)}
-.msg-bubble pre code{background:none;border:0;padding:0;white-space:pre}
-.msg-bubble blockquote{margin:8px 0;padding:5px 12px;border-left:3px solid #39baff;color:#c7dcf7;background:rgba(30,100,180,.12)}
-.msg-bubble a{color:#6ed3ff;text-decoration:underline}
-.typing-dots{display:inline-flex;gap:4px;margin-left:5px;vertical-align:middle}
-.typing-dots i{width:5px;height:5px;border-radius:50%;background:#8fdcff;animation:dotPulse 1s infinite ease-in-out}
-.typing-dots i:nth-child(2){animation-delay:.15s}.typing-dots i:nth-child(3){animation-delay:.3s}
-@keyframes dotPulse{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
-@media(prefers-reduced-motion:reduce){.typing-dots i{animation:none}}
-.message.user{flex-direction:row-reverse}
-.typing{color:#a9c4e7;font-size:13px;padding-left:46px}
-.composer-wrap{width:min(100%,900px);margin:0 auto;padding:10px 20px max(12px,env(safe-area-inset-bottom));flex:0 0 auto}
-.composer{display:flex;align-items:flex-end;gap:9px;border:1px solid rgba(67,151,255,.55);border-radius:24px;padding:10px 11px;background:rgba(5,20,48,.92);box-shadow:0 0 22px rgba(0,104,255,.22),inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(16px)}
-.composer textarea{flex:1;min-width:0;max-height:140px;min-height:34px;resize:none;border:0;outline:0;background:transparent;color:white;padding:8px 5px;font-size:14px;line-height:1.45}
-.composer textarea::placeholder{color:#91a9cc}
-.tool-btn{width:39px;height:39px;flex:0 0 39px;border-radius:50%;border:0;background:transparent;color:#dceeff;font-size:19px;cursor:pointer}
-.tool-btn:hover{background:#163765}
-.send-btn{background:linear-gradient(145deg,#20aaff,#0759d5);box-shadow:0 0 15px #087bff70;font-size:18px}
-.send-btn:hover{filter:brightness(1.15)}
-.disclaimer{text-align:center;color:#a4bad9;font-size:10px;padding:9px 5px 0}
-.page-panel{width:min(100%,850px);margin:28px auto;padding:26px;border:1px solid var(--line);border-radius:20px;background:rgba(5,20,48,.76);backdrop-filter:blur(12px)}
-.page-panel h2{margin:0 0 10px;font-size:24px}.page-panel p{color:var(--muted);line-height:1.6}
-.page-list{display:grid;gap:10px;margin-top:18px}
-.page-row{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(13,39,82,.48);display:flex;justify-content:space-between;gap:12px;align-items:center}
-.page-row button{border:1px solid var(--line);border-radius:9px;background:#0b4b9b;padding:8px 12px;cursor:pointer}
-.mobile-scrim{display:none;position:fixed;inset:0;background:rgba(0,5,18,.55);z-index:29}
-.hidden{display:none!important}
-@media(max-width:760px){
- .sidebar{width:40vw;min-width:0;max-width:360px;inset:0 0 0 auto;z-index:30;transform:translateX(105%);box-shadow:-18px 0 50px #0009}
- .sidebar.open{transform:translateX(0)}
- .mobile-scrim.show{display:block;position:fixed;inset:0;background:rgba(0,5,18,.58);z-index:29}
- .menu-toggle{display:block}
- .topbar{height:52px;flex-basis:52px;padding:0 12px}
- .top-actions{gap:6px}.top-icon{width:34px;height:33px}
- .content{padding:12px 13px 0}
- .home{padding:12px 0 20px}
- .hero-earth{font-size:68px}
- .home h1{font-size:34px;letter-spacing:-1px}
- .home-sub{font-size:14px;margin-bottom:22px}
- .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:18px}
- .quick-card{min-height:104px;padding:12px;gap:8px;border-radius:15px}
- .quick-ico{font-size:24px;min-width:27px}
- .quick-card strong{font-size:12px}.quick-card small{font-size:10px}
- .composer-wrap{padding:8px 9px max(9px,env(safe-area-inset-bottom))}
- .composer{border-radius:19px;padding:7px}
- .tool-btn{width:34px;height:34px;flex-basis:34px}
- .composer textarea{font-size:13px}
- .disclaimer{font-size:9px}
- .page-panel{margin:12px auto;padding:18px}
-}
-@media(max-width:380px){
- .sidebar{width:40vw;min-width:0;padding:16px 9px}.sidebar .brand-name{font-size:15px}.sidebar .brand-tag{font-size:9px}.sidebar .nav-btn{font-size:11px;padding:10px 7px;gap:6px}.sidebar .side-promo{padding:9px 5px}.sidebar .profile{font-size:10px}
- .quick-grid{grid-template-columns:1fr}
- .quick-card{min-height:78px}
- .home h1{font-size:29px}
-}
-
-/* OneWorld signature: realistic textured 3D Earth and split drawer */
-.app{background:#020918}
-.space-bg{background:radial-gradient(ellipse at 24% 35%,#062b68 0%,#020918 57%,#010611 100%)}
-.space-bg:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 25% 55%,rgba(0,105,255,.16),transparent 48%),linear-gradient(90deg,rgba(0,0,0,.04),rgba(0,0,0,.34));pointer-events:none}
-.earth3d{position:absolute;width:min(112vw,1100px);aspect-ratio:1;left:-28%;top:11%;border-radius:50%;background-image:linear-gradient(90deg,rgba(0,8,25,.15),rgba(0,5,20,.02) 45%,rgba(0,0,0,.78) 88%),url('https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57723/land_ocean_ice_2048.png');background-size:cover;background-position:center;border-radius:50%;box-shadow:inset -45px -12px 75px rgba(0,0,0,.88),inset 18px 0 35px rgba(0,145,255,.28),0 0 0 2px rgba(72,181,255,.32),0 0 28px 7px rgba(0,133,255,.72),0 0 95px 24px rgba(0,86,255,.32);opacity:.82;pointer-events:none}
-.earth3d:before{content:"";position:absolute;inset:-1.2%;border-radius:50%;border:3px solid rgba(83,195,255,.72);box-shadow:0 0 22px 7px rgba(0,151,255,.65),inset 0 0 22px rgba(0,160,255,.25)}
-.earth3d:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 27% 28%,rgba(255,255,255,.20),transparent 25%),linear-gradient(130deg,transparent 38%,rgba(0,0,0,.15) 70%,rgba(0,0,0,.8) 100%)}
-.main{transition:width .24s ease,flex-basis .24s ease}
-.app.menu-open .main{width:60%;flex:0 0 60%;}
-.sidebar{width:40%;max-width:none;min-width:0;padding:22px 15px;background:rgba(2,10,29,.97);border-left:2px solid #168dff;box-shadow:-12px 0 42px rgba(0,105,255,.24)}
-.sidebar.open{transform:translateX(0)}
-.brand{justify-content:center;text-align:center;flex-direction:column;gap:7px;border-bottom:1px solid rgba(65,150,255,.28);margin-bottom:15px;padding-bottom:18px}
-.brand-orb{width:66px;height:66px;font-size:34px}
-.brand-name{font-size:21px}.brand-tag{font-size:12px}
-.nav{gap:4px}.nav-btn{border-bottom:1px solid rgba(65,150,255,.18);border-radius:8px;padding:13px 9px;font-size:clamp(11px,1.15vw,15px);gap:9px;white-space:normal}
-.nav-btn .ico{width:23px;flex:0 0 23px;font-size:20px}
-.nav-btn.active{background:linear-gradient(100deg,#075ee0,#1510a5);box-shadow:0 0 18px rgba(0,112,255,.28);border-color:#238fff}
-.side-promo{background:linear-gradient(145deg,rgba(2,30,79,.85),rgba(12,8,68,.9));padding:12px 8px}
-.side-promo .earth{font-size:35px}
-.topbar{background:rgba(1,9,25,.35);border-bottom:1px solid rgba(75,150,255,.2)}
-.top-brand-mark{font-size:31px;filter:drop-shadow(0 0 10px #078cff)}
-.top-tagline{font-size:10px;color:#b9d2f5;margin-top:1px}
-.top-title{font-size:19px;font-weight:850;letter-spacing:-.5px}
-.menu-toggle{width:46px;height:43px;border-radius:50%;font-size:24px;background:rgba(8,25,65,.72);border:1px solid rgba(88,161,255,.5);box-shadow:0 0 16px rgba(0,107,255,.2)}
-.content{position:relative}
-.home{position:relative;z-index:1;min-height:100%;justify-content:flex-start;padding-top:clamp(100px,20vh,190px)}
-.home h1{font-size:clamp(32px,5vw,56px);text-shadow:0 0 18px #087bff}
-.home-sub{color:#fff;margin-bottom:24px}
-.quick-grid{display:none}
-.chat-content{position:relative;z-index:2}
-.message{font-size:15px}
-.message:not(.user) .msg-bubble{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-.message.user .msg-bubble{max-width:min(86%,520px);border-radius:24px;background:linear-gradient(110deg,#087cff,#1911c8);padding:12px 19px}
-.msg-avatar{background:transparent;border:0;box-shadow:none;font-size:24px}
-.composer{background:rgba(5,17,47,.88);border-radius:36px;padding:9px 12px}
-.tool-btn[title="Input suara"]{width:48px;height:48px;flex-basis:48px;border-radius:50%;font-size:26px;background:linear-gradient(145deg,#13c6ff,#2436ec 70%,#7c2cff);box-shadow:0 0 20px #087bff88}
-@media(max-width:760px){
- .app.menu-open .main{width:60%;flex:0 0 60%}
- .sidebar{width:40%;padding:16px 9px}
- .brand-orb{width:47px;height:47px;font-size:25px}.brand-name{font-size:14px}.brand-tag{font-size:8px}
- .nav-btn{font-size:11px;padding:11px 5px;gap:5px}.nav-btn .ico{font-size:16px;width:18px;flex-basis:18px}
- .side-promo{padding:8px 4px}.side-promo .earth{font-size:25px}.side-promo strong{font-size:10px}.side-promo p{font-size:9px}
- .profile{font-size:9px;gap:5px}.avatar{width:25px;height:25px}
- .earth3d{width:145vw;left:-58%;top:13%;opacity:.75}
- .home{padding-top:clamp(115px,22vh,190px)}
- .home h1{font-size:30px}.home-sub{font-size:13px}
- .top-title{font-size:15px}.top-tagline{font-size:8px}.top-brand-mark{font-size:24px}
- .menu-toggle{width:39px;height:39px;font-size:21px}
- .content{padding:10px 10px 0}
- .message{font-size:13px;gap:7px}.msg-avatar{width:25px;flex-basis:25px;font-size:19px}
- .composer-wrap{padding:7px 8px max(8px,env(safe-area-inset-bottom))}
- .tool-btn[title="Input suara"]{width:42px;height:42px;flex-basis:42px}
-}
-
+html,body{height:100%;margin:0}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(ellipse at 70% 38%,#10285a 0%,#081633 34%,#050b20 72%);overflow:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.48;background-image:radial-gradient(1px 1px at 12% 18%,#fff 99%,transparent),radial-gradient(1px 1px at 78% 12%,#9edfff 99%,transparent),radial-gradient(1px 1px at 35% 62%,#fff 99%,transparent),radial-gradient(1px 1px at 88% 73%,#fff 99%,transparent),radial-gradient(2px 2px at 57% 28%,#8bcfff 99%,transparent),radial-gradient(1px 1px at 19% 84%,#fff 99%,transparent);background-size:330px 260px}
+.app{height:100dvh;position:relative;display:flex;flex-direction:column;isolation:isolate}
+.earth{position:fixed;width:min(78vw,650px);aspect-ratio:1;border-radius:50%;right:-20%;top:17%;z-index:-1;background:radial-gradient(circle at 34% 28%,rgba(148,220,255,.95),rgba(49,132,215,.55) 10%,rgba(12,55,125,.95) 38%,#06122d 68%);box-shadow:inset -35px -18px 65px #020817,inset 12px 8px 30px rgba(137,218,255,.65),0 0 70px rgba(35,133,255,.35);opacity:.56}
+.earth:before{content:"";position:absolute;inset:-2%;border-radius:50%;border:2px solid rgba(102,196,255,.25);box-shadow:0 0 32px #238cff,0 0 90px rgba(48,142,255,.3)}
+.earth:after{content:"";position:absolute;inset:8%;border-radius:50%;background:repeating-linear-gradient(25deg,transparent 0 17px,rgba(119,199,255,.08) 18px 20px,transparent 21px 39px);filter:blur(4px);opacity:.6}
+header{height:68px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid rgba(116,164,255,.12);background:rgba(3,9,25,.38);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px}.brandtext{display:flex;flex-direction:column;line-height:1.04}.syan{font-size:8px;letter-spacing:4px;font-weight:300;color:#9dbce8;margin:0 0 4px 2px}.brandname{font-size:17px;font-weight:700;letter-spacing:.3px}.tag{font-size:9px;color:#91a9d0;letter-spacing:1.5px;margin-top:5px}
+.logo{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(105,198,255,.7);box-shadow:0 0 16px rgba(52,154,255,.45);background:radial-gradient(circle at 35% 30%,#9beaff,#1677d5 45%,#101d58 78%);position:relative;overflow:hidden}
+.logo:before{content:"";width:22px;height:11px;border:2px solid white;border-left-color:transparent;border-right-color:transparent;border-radius:50%;transform:rotate(-35deg);position:absolute}
+.logo:after{content:"";width:12px;height:20px;border:1.5px solid rgba(255,255,255,.9);border-top-color:transparent;border-bottom-color:transparent;border-radius:50%;transform:rotate(35deg);position:absolute}
+.iconbtn{width:40px;height:40px;border:1px solid var(--line);border-radius:13px;background:rgba(14,31,69,.6);color:#dff5ff;font-size:22px;display:grid;place-items:center;cursor:pointer}
+main{flex:1;min-height:0;display:flex;flex-direction:column;max-width:900px;width:100%;margin:auto;padding:22px 18px 12px;transition:width .25s,margin .25s}
+.welcome{text-align:center;margin:auto auto 18px;max-width:580px}
+.welcome .biglogo{margin:0 auto 14px;width:58px;height:58px}
+h1{font-size:clamp(22px,5vw,32px);margin:0 0 8px;letter-spacing:-.6px}
+.welcome p{color:#b7c9e7;font-size:14px;line-height:1.6;margin:8px auto}
+.features{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:17px}
+.feature{font-size:11px;color:#c9e6ff;border:1px solid rgba(102,174,255,.22);background:rgba(8,24,57,.5);padding:8px 11px;border-radius:20px}
+#messages{width:100%;max-width:760px;margin:0 auto;flex:1;min-height:0;overflow-y:auto;padding:10px 3px 18px;scrollbar-width:thin;scrollbar-color:#28518b transparent}
+.message{display:flex;margin:15px 0;gap:10px;align-items:flex-start}.message.user{justify-content:flex-end}
+.bubble{max-width:min(82%,620px);padding:11px 15px;border-radius:18px;line-height:1.55;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.user .bubble{background:linear-gradient(135deg,#176bd1,#3155c8);border:1px solid rgba(125,196,255,.35);border-bottom-right-radius:5px;box-shadow:0 5px 22px rgba(16,91,199,.2)}
+.ai{max-width:100%;color:#e8f2ff;line-height:1.7;font-size:14px;white-space:normal;overflow-wrap:anywhere;padding:2px 0}
+.ai p{margin:0 0 9px}.ai strong{color:#fff}.ai code{background:rgba(80,132,205,.2);padding:2px 5px;border-radius:5px}.ai pre{white-space:pre-wrap;background:rgba(2,9,25,.75);border:1px solid var(--line);padding:12px;border-radius:12px;overflow:auto}.ai ul{padding-left:21px}
+.aihead{display:flex;gap:9px;align-items:flex-start;width:100%}.aihead .logo{width:25px;height:25px;flex-shrink:0;margin-top:1px}
+.composer{max-width:760px;width:100%;margin:10px auto 5px;display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid rgba(109,174,255,.35);border-radius:22px;background:rgba(5,15,39,.86);box-shadow:0 8px 35px rgba(0,0,0,.22),0 0 20px rgba(40,122,255,.08);backdrop-filter:blur(16px)}
+.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font-size:14px;padding:9px 2px}.composer input::placeholder{color:#8298bd}
+.toolbtn,.sendbtn{width:38px;height:38px;flex-shrink:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#dff4ff;background:rgba(40,85,153,.35);font-size:18px}
+.sendbtn{background:linear-gradient(135deg,#278cf4,#635be9);box-shadow:0 0 15px rgba(65,131,255,.4);font-size:19px}
+.mic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mic.active{color:#fff;background:#a23e9d;box-shadow:0 0 18px #a23e9d}
+.status{text-align:center;color:#8299bd;font-size:10px;min-height:15px}
+.drawer{position:fixed;z-index:5;right:0;top:0;height:100dvh;width:40%;min-width:190px;max-width:380px;padding:18px 13px;background:rgba(5,13,35,.96);border-left:1px solid rgba(109,174,255,.35);backdrop-filter:blur(22px);transform:translateX(105%);transition:transform .25s;box-shadow:-18px 0 55px rgba(0,0,0,.28);overflow:auto}
+.drawer.open{transform:translateX(0)}
+.drawerhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.drawerbrand{display:flex;align-items:center;gap:8px}.drawerbrand .logo{width:27px;height:27px}.drawerbrand .brandname{font-size:14px}
+.menuitem{display:flex;align-items:center;gap:9px;padding:12px 9px;margin:4px 0;border-radius:11px;color:#d9eaff;font-size:13px;cursor:pointer;border:1px solid transparent}
+.menuitem:hover,.menuitem.active{background:rgba(48,107,190,.2);border-color:rgba(91,163,255,.22)}
+.menuitem span:first-child{width:20px;text-align:center;color:#8bcaff}
+.drawerfoot{border-top:1px solid var(--line);margin-top:22px;padding-top:14px;color:#8199bd;font-size:10px;line-height:1.6}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.16);z-index:4;display:none}.overlay.show{display:block}
+@media(min-width:700px){main{padding-top:34px}.earth{right:2%;top:10%;width:520px;opacity:.45}.drawer{width:40%;max-width:420px}}
+@media(max-width:380px){header{padding:0 12px}.brandname{font-size:15px}.tag{font-size:8px}.drawer{min-width:0;padding:15px 9px}.menuitem{font-size:11px;gap:6px;padding:11px 6px}.drawerbrand .brandname{font-size:12px}.bubble{font-size:13px}}
 </style>
 </head>
 <body>
+<div class="earth"></div>
 <div class="app">
- <div class="space-bg"><div class="stars"></div><div class="earth3d" aria-hidden="true"></div><div class="planet-horizon"></div></div>
- <div class="mobile-scrim" id="scrim" onclick="toggleSidebar(false)"></div>
- <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-orb">🌍</div><div><div class="brand-name">OneWorld AI</div><div class="brand-tag">Connect • Explore • Grow</div></div></div>
-  <button class="new-chat" onclick="newChat()">＋ &nbsp; Chat Baru</button>
-  <nav class="nav">
-   <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Beranda</button>
-   <button class="nav-btn" data-page="history" onclick="showPage('history')"><span class="ico">◷</span>Riwayat</button>
-   <button class="nav-btn" data-page="explore" onclick="showPage('explore')"><span class="ico">◈</span>Eksplorasi</button>
-   <button class="nav-btn" data-page="agents" onclick="showPage('agents')"><span class="ico">★</span>Fitur AI</button>
-   <button class="nav-btn" data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span>Pengaturan</button>
-   <button class="nav-btn" data-page="help" onclick="showPage('help')"><span class="ico">ⓘ</span>Tentang</button>
-  </nav>
-  <div class="side-spacer"></div>
-  <div class="side-promo"><div class="earth">🌎</div><strong>OneWorld AI</strong><p>Bersama untuk<br>Dunia yang Lebih Baik</p><div class="online">Online</div></div>
-  <div class="profile"><div class="avatar">♙</div><div class="profile-name">Pengguna</div><span>⌄</span></div>
- </aside>
- <main class="main">
-  <header class="topbar">
-   <div class="top-left"><div class="top-brand-mark">🌐</div><div><div class="top-title" id="topTitle">OneWorld AI</div><div class="top-tagline">Connect • Explore • Grow</div></div></div>
-   <div class="top-actions"><button class="menu-toggle" aria-label="Buka menu" onclick="toggleSidebar()">☰</button></div>
-  </header>
-  <section class="content" id="content">
-   <div class="home" id="homeView">
-    
-    <h1>OneWorld <span>AI</span></h1>
-    <p class="home-sub">AI untuk semua, di seluruh dunia 💙</p>
-    <div class="quick-grid">
-     <button class="quick-card" onclick="quickPrompt('Bantu saya menemukan ide kreatif baru.')"><span class="quick-ico">💡</span><span><strong>Ide Kreatif</strong><small>Temukan ide baru dengan AI.</small></span></button>
-     <button class="quick-card" onclick="quickPrompt('Ajari saya belajar coding dari dasar.')"><span class="quick-ico">〈/〉</span><span><strong>Belajar Coding</strong><small>Pelajari pemrograman dengan mudah.</small></span></button>
-     <button class="quick-card" onclick="quickPrompt('Bantu saya membuat strategi bisnis.')"><span class="quick-ico">📈</span><span><strong>Strategi Bisnis</strong><small>Kembangkan bisnis lebih maju.</small></span></button>
-     <button class="quick-card" onclick="quickPrompt('Bantu saya membuat konten yang menarik.')"><span class="quick-ico">✏️</span><span><strong>Buat Konten</strong><small>Tulis, desain, dan berkreasi.</small></span></button>
-     <button class="quick-card" onclick="quickPrompt('Berikan saya tips dan edukasi yang bermanfaat.')"><span class="quick-ico">🎓</span><span><strong>Tips & Edukasi</strong><small>Dapatkan ilmu bermanfaat.</small></span></button>
-     <button class="quick-card" onclick="quickPrompt('Jelaskan perkembangan dan teknologi AI.')"><span class="quick-ico">🚀</span><span><strong>Eksplorasi AI</strong><small>Jelajahi teknologi masa depan.</small></span></button>
-    </div>
-   </div>
-   <div class="chat-content hidden" id="chatView"></div>
-   <div class="page-panel hidden" id="pageView"></div>
-  </section>
-  <div class="composer-wrap" id="composerWrap">
-   <form class="composer" id="chatForm">
-    <input type="file" id="fileInput" class="hidden" accept=".txt,.md,.csv,.json">
-    <button type="button" class="tool-btn" title="Lampirkan file teks" onclick="document.getElementById('fileInput').click()">＋</button>
-    <textarea id="messageInput" rows="1" placeholder="Tanyakan apa saja kepada OneWorld..."></textarea>
-    <button type="button" class="tool-btn" title="Input suara" onclick="startVoice()">♩</button>
-    <button type="submit" class="tool-btn send-btn" title="Kirim">➤</button>
-   </form>
-   <div class="disclaimer">OneWorld AI dapat membuat kesalahan. Periksa informasi penting.</div>
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div class="brandtext"><span class="syan">SYAN</span><span class="brandname">OneWorld AI</span><span class="tag">CONNECT • EXPLORE • GROW</span></div>
   </div>
- </main>
+  <button class="iconbtn" id="menuBtn" aria-label="Buka menu">☰</button>
+</header>
+<main id="main">
+  <section class="welcome" id="welcome">
+    <div class="logo biglogo"></div>
+    <h1>AI untuk semua, di seluruh dunia 💙</h1>
+    <p>Halo! Aku OneWorld AI. Ada yang bisa kubantu hari ini?</p>
+    <div class="features"><span class="feature">🌍 Pengetahuan dunia</span><span class="feature">💡 Ide & kreativitas</span><span class="feature">🚀 Belajar & berkembang</span></div>
+  </section>
+  <section id="messages" aria-live="polite"></section>
+  <div class="composer">
+    <button class="toolbtn" id="attachBtn" title="Lampirkan file" aria-label="Lampirkan">＋</button>
+    <input id="prompt" type="text" placeholder="Tulis pesan untuk OneWorld..." autocomplete="off">
+    <button class="toolbtn mic" id="micBtn" title="Gunakan mikrofon" aria-label="Mikrofon">
+      <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"></path></svg>
+    </button>
+    <button class="sendbtn" id="sendBtn" aria-label="Kirim">➤</button>
+  </div>
+  <div class="status" id="status">OneWorld AI siap membantu</div>
+</main>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawerhead"><div class="drawerbrand"><div class="logo"></div><div class="brandtext"><span class="syan">SYAN</span><span class="brandname">OneWorld AI</span></div></div><button class="iconbtn" id="closeBtn" aria-label="Tutup menu">×</button></div>
+  <div class="menuitem active" data-page="home"><span>⌂</span>Beranda</div>
+  <div class="menuitem" data-page="history"><span>◷</span>Riwayat</div>
+  <div class="menuitem" data-page="explore"><span>✧</span>Eksplorasi</div>
+  <div class="menuitem" data-page="features"><span>▦</span>Fitur AI</div>
+  <div class="menuitem" data-page="settings"><span>⚙</span>Pengaturan</div>
+  <div class="menuitem" data-page="about"><span>ⓘ</span>Tentang</div>
+  <div class="drawerfoot">Connect • Explore • Grow<br>AI untuk semua, di seluruh dunia.<br>© 2026 OneWorld AI</div>
+</aside>
+<input type="file" id="fileInput" hidden>
 </div>
 <script>
-const API_URL="https://late-sea-9f2b.ramsonmanalu28.workers.dev/api/chat";
-const $=id=>document.getElementById(id);
-let chats=[];try{chats=JSON.parse(localStorage.getItem("oneworld_chats")||"[]");if(!Array.isArray(chats))chats=[]}catch(e){chats=[]}
-let currentChatId=null, currentPage="home", attachedText="";
-function saveChats(){try{localStorage.setItem("oneworld_chats",JSON.stringify(chats))}catch(e){}}
-function toggleSidebar(force){const side=$("sidebar"),scrim=$("scrim");let open=typeof force==="boolean"?force:!side.classList.contains("open");side.classList.toggle("open",open);scrim.classList.toggle("show",open);document.querySelector(".app").classList.toggle("menu-open",open)}
-function setActive(page){document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page))}
-function showPage(page){
- currentPage=page;setActive(page);toggleSidebar(false);
- $("homeView").classList.add("hidden");$("chatView").classList.add("hidden");$("pageView").classList.add("hidden");
- $("composerWrap").classList.toggle("hidden",["agents","explore","settings","help"].includes(page));
- const titles={home:"OneWorld AI",history:"Riwayat Chat",agents:"AI Agent",explore:"Eksplorasi",settings:"Pengaturan",help:"Bantuan"};
- $("topTitle").textContent=titles[page]||"OneWorld AI";
- if(page==="home"){if(currentChatId){renderCurrentChat();$("chatView").classList.remove("hidden")}else $("homeView").classList.remove("hidden")}
- else if(page==="history"){renderHistoryPage()}
- else if(page==="agents"){renderPanel("AI Agent","Pilih peran bantuan AI untuk memulai percakapan.",[
-  ["✍️ Asisten Penulis","Membantu menyusun tulisan, cerita, dan naskah.","Bertindak sebagai asisten penulis. Bantu saya menulis dengan jelas dan menarik."],
-  ["💼 Asisten Bisnis","Membantu ide produk, pemasaran, dan strategi UMKM.","Bertindak sebagai asisten bisnis digital. Bantu saya mengembangkan usaha."],
-  ["💻 Tutor Coding","Memandu belajar pemrograman dari dasar.","Jadilah tutor coding saya. Ajari saya dari dasar secara bertahap."],
-  ["🔎 Asisten Riset","Membantu menyusun pertanyaan dan menganalisis informasi.","Bantu saya melakukan riset secara terstruktur dan jelaskan sumber ketidakpastian."]
- ])}
- else if(page==="explore"){renderPanel("Eksplorasi","Mulai dari salah satu topik berikut.",[
-  ["🌐 Teknologi","Belajar teknologi dan tren digital.","Jelaskan teknologi digital yang penting dipelajari pemula."],
-  ["🎨 Kreativitas","Kembangkan ide dan konsep baru.","Bantu saya mengembangkan ide kreatif yang unik."],
-  ["📚 Pembelajaran","Pahami topik sulit dengan bahasa sederhana.","Ajari saya satu topik baru secara sederhana dan bertahap."],
-  ["🚀 Produktivitas","Atur pekerjaan dan rencana harian.","Bantu saya membuat rencana kerja yang realistis."]
- ])}
- else if(page==="settings"){renderSettings()}
- else if(page==="help"){renderPanel("Bantuan","Panduan singkat menggunakan OneWorld AI.",[
-  ["Mulai percakapan","Ketik pesan di kolom bawah lalu tekan tombol kirim.",""],
-  ["Riwayat chat","Percakapan tersimpan di browser pada perangkat ini.",""],
-  ["Input suara","Tekan ikon mikrofon dan izinkan akses suara jika diminta.",""],
-  ["Lampiran","Saat ini lampiran mendukung file teks seperti TXT, MD, CSV, dan JSON.",""]
- ])}
+const API_URL = "https://late-sea-9f2b.ramsonmanalu28.workers.dev/api/chat";
+const $ = id => document.getElementById(id);
+const messages = $("messages"), promptInput = $("prompt");
+let chats = JSON.parse(localStorage.getItem("oneworld_chats") || "[]");
+let currentChat = [];
+let recognition = null;
+
+function saveHistory(){
+  if(currentChat.length){
+    const first = currentChat.find(x=>x.role==="user")?.text || "Percakapan baru";
+    const id = Date.now();
+    chats.unshift({id,title:first.slice(0,38),items:currentChat});
+    chats = chats.slice(0,30);
+    localStorage.setItem("oneworld_chats",JSON.stringify(chats));
+  }
 }
-function renderPanel(title,desc,items){const p=$("pageView");p.classList.remove("hidden");p.innerHTML="";let h=document.createElement("h2");h.textContent=title;p.append(h);let d=document.createElement("p");d.textContent=desc;p.append(d);let list=document.createElement("div");list.className="page-list";items.forEach(([name,detail,prompt])=>{let row=document.createElement("div");row.className="page-row";let left=document.createElement("div");let strong=document.createElement("strong");strong.textContent=name;let small=document.createElement("p");small.textContent=detail;small.style.margin="5px 0 0";left.append(strong,small);row.append(left);if(prompt){let b=document.createElement("button");b.textContent="Mulai";b.onclick=()=>{showPage("home");$("messageInput").value=prompt;$("messageInput").focus()};row.append(b)}list.append(row)});p.append(list)}
-function renderSettings(){renderPanel("Pengaturan","Pengaturan dasar tampilan OneWorld AI.",[
- ["Tema nebula","Tampilan biru gelap dengan efek cahaya.",""],
- ["Penyimpanan chat","Riwayat tersimpan secara lokal di browser perangkat ini.",""],
- ["Privasi","Jangan masukkan kata sandi atau informasi rahasia ke dalam chat.",""]
- ])}
-function newChat(){currentChatId=null;$("chatView").innerHTML="";$("messageInput").value="";showPage("home")}
-function quickPrompt(text){showPage("home");$("messageInput").value=text;sendMessage()}
-function escapeHTML(value){return value.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-function inlineMarkdown(value){let x=escapeHTML(value);x=x.replace(/`([^`]+)`/g,"<code>$1</code>");x=x.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");x=x.replace(/__(.+?)__/g,"<strong>$1</strong>");x=x.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");x=x.replace(/(^|[^_])_([^_\n]+)_(?!_)/g,"$1<em>$2</em>");x=x.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');return x;}
-function markdownToHTML(source){
- const lines=source.replace(/\r/g,"").split("\n");let out=[],paragraph=[],listType=null,inCode=false,code=[];
- const flushP=()=>{if(paragraph.length){out.push("<p>"+paragraph.map(inlineMarkdown).join("<br>")+"</p>");paragraph=[]}};
- const closeList=()=>{if(listType){out.push("</"+listType+">");listType=null}};
- for(const line of lines){
-  if(/^\s*```/.test(line)){flushP();closeList();if(!inCode){inCode=true;code=[]}else{out.push("<pre><code>"+escapeHTML(code.join("\n"))+"</code></pre>");inCode=false}continue}
-  if(inCode){code.push(line);continue}
-  const h=line.match(/^(#{1,3})\s+(.+)$/);if(h){flushP();closeList();const n=h[1].length;out.push("<h"+n+">"+inlineMarkdown(h[2])+"</h"+n+">");continue}
-  if(/^\s*[-*+]\s+/.test(line)){flushP();if(listType!=="ul"){closeList();out.push("<ul>");listType="ul"}out.push("<li>"+inlineMarkdown(line.replace(/^\s*[-*+]\s+/,""))+"</li>");continue}
-  if(/^\s*\d+[.)]\s+/.test(line)){flushP();if(listType!=="ol"){closeList();out.push("<ol>");listType="ol"}out.push("<li>"+inlineMarkdown(line.replace(/^\s*\d+[.)]\s+/,""))+"</li>");continue}
-  if(/^>\s?/.test(line)){flushP();closeList();out.push("<blockquote>"+inlineMarkdown(line.replace(/^>\s?/,""))+"</blockquote>");continue}
-  if(/^\s*([-*_])\1\1+\s*$/.test(line)){flushP();closeList();out.push("<hr>");continue}
-  if(!line.trim()){flushP();closeList();continue}paragraph.push(line);
- }
- if(inCode)out.push("<pre><code>"+escapeHTML(code.join("\n"))+"</code></pre>");flushP();closeList();return out.join("");
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function markdown(s){
+  let t=escapeHTML(s);
+  t=t.replace(/```([\s\S]*?)```/g,"<pre><code>$1</code></pre>");
+  t=t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t=t.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>");
+  t=t.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>");
+  t=t.replace(/^\s*[-•] (.*)$/gm,"<li>$1</li>");
+  t=t.replace(/(<li>.*<\/li>\n?)+/g,m=>"<ul>"+m+"</ul>");
+  return t.split(/\n{2,}/).map(part=>/^<(h[23]|ul|pre)/.test(part)?part:"<p>"+part.replace(/\n/g,"<br>")+"</p>").join("");
 }
-function addMessage(text,role){const row=document.createElement("div");row.className="message "+(role==="user"?"user":"");const av=document.createElement("div");av.className="msg-avatar";av.textContent=role==="user"?"👤":"🌍";const bubble=document.createElement("div");bubble.className="msg-bubble";if(role==="assistant")bubble.innerHTML=markdownToHTML(text);else bubble.textContent=text;row.append(av,bubble);$("chatView").append(row);$("content").scrollTop=$("content").scrollHeight;return bubble}
-function renderCurrentChat(){const view=$("chatView");view.innerHTML="";const chat=chats.find(c=>c.id===currentChatId);if(chat)chat.messages.forEach(m=>addMessage(m.text,m.role))}
-function renderHistoryPage(){const p=$("pageView");p.classList.remove("hidden");p.innerHTML="<h2>Riwayat Chat</h2><p>Pilih percakapan sebelumnya untuk melanjutkan.</p>";const list=document.createElement("div");list.className="page-list";if(!chats.length){let empty=document.createElement("div");empty.className="page-row";empty.textContent="Belum ada percakapan.";list.append(empty)}chats.forEach(c=>{let row=document.createElement("div");row.className="page-row";let label=document.createElement("strong");label.textContent=c.title||"Percakapan";let open=document.createElement("button");open.textContent="Buka";open.onclick=()=>{currentChatId=c.id;showPage("home")};row.append(label,open);list.append(row)});p.append(list)}
-function addTyping(){const t=document.createElement("div");t.className="typing";t.innerHTML='OneWorld sedang berpikir<span class="typing-dots"><i></i><i></i><i></i></span>';$("chatView").append(t);$("content").scrollTop=$("content").scrollHeight;return t}
-async function typeAssistantReply(text){const row=document.createElement("div");row.className="message";const av=document.createElement("div");av.className="msg-avatar";av.textContent="🌍";const bubble=document.createElement("div");bubble.className="msg-bubble";row.append(av,bubble);$("chatView").append(row);
- const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;const step=reduce?text.length:Math.max(1,Math.min(3,Math.ceil(text.length/700)));const delay=reduce?0:28;
- for(let i=0;i<text.length;i+=step){bubble.textContent=text.slice(0,Math.min(text.length,i+step));$("content").scrollTop=$("content").scrollHeight;if(delay)await new Promise(resolve=>setTimeout(resolve,delay));}
- bubble.innerHTML=markdownToHTML(text);$("content").scrollTop=$("content").scrollHeight;return bubble;
+function addUser(text){
+  $("welcome").style.display="none";
+  const row=document.createElement("div");row.className="message user";
+  const b=document.createElement("div");b.className="bubble";b.textContent=text;
+  row.appendChild(b);messages.appendChild(row);messages.scrollTop=messages.scrollHeight;
+}
+function addAI(text,animate=true){
+  $("welcome").style.display="none";
+  const row=document.createElement("div");row.className="message";
+  const head=document.createElement("div");head.className="aihead";
+  const logo=document.createElement("div");logo.className="logo";
+  const content=document.createElement("div");content.className="ai";
+  head.append(logo,content);row.appendChild(head);messages.appendChild(row);
+  if(!animate){content.innerHTML=markdown(text);messages.scrollTop=messages.scrollHeight;return Promise.resolve();}
+  return new Promise(resolve=>{
+    let i=0;const speed=12;
+    const tick=()=>{i=Math.min(i+3,text.length);content.innerHTML=markdown(text.slice(0,i));messages.scrollTop=messages.scrollHeight;if(i<text.length)setTimeout(tick,speed);else resolve();};
+    tick();
+  });
 }
 async function sendMessage(){
- const typed=$("messageInput").value.trim();if(!typed&&!attachedText)return;
- const message=typed+(attachedText?"\n\nIsi file terlampir:\n"+attachedText:"");attachedText="";
- $("fileInput").value="";
- if(!currentChatId){currentChatId=Date.now();chats.unshift({id:currentChatId,title:message.slice(0,42),messages:[]})}
- // Always switch from the welcome screen to the active conversation before rendering messages.
- showPage("home");
- const chat=chats.find(c=>c.id===currentChatId);if(!chat)return;
- chat.messages.push({role:"user",text:message});$("messageInput").value="";$("messageInput").style.height="auto";
- addMessage(message,"user");const typing=addTyping();saveChats();
- try{
-  const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});
-  let data={};try{data=await response.json()}catch(e){throw new Error("Respons server tidak terbaca.")};
-  if(!response.ok)throw new Error(data.error||data.message||("Server error "+response.status));
-  const reply=data.reply||data.output||"Maaf, belum ada jawaban dari OneWorld.";
-  typing.remove();chat.messages.push({role:"assistant",text:reply});await typeAssistantReply(reply);saveChats();
- }catch(err){typing.remove();const msg="Koneksi gagal: "+(err.message||"Periksa internet dan coba lagi.");chat.messages.push({role:"assistant",text:msg});addMessage(msg,"assistant");saveChats()}
+  const text=promptInput.value.trim();if(!text)return;
+  promptInput.value="";addUser(text);currentChat.push({role:"user",text});
+  $("status").textContent="OneWorld sedang berpikir...";
+  $("sendBtn").disabled=true;
+  try{
+    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error||data.message||"Permintaan gagal ("+res.status+")");
+    const reply=data.reply||data.response||"Maaf, belum ada jawaban yang diterima.";
+    currentChat.push({role:"ai",text:reply});await addAI(reply,true);
+    $("status").textContent="OneWorld AI siap membantu";
+  }catch(err){
+    const msg="Koneksi gagal: "+err.message;
+    currentChat.push({role:"ai",text:msg});await addAI(msg,false);
+    $("status").textContent="Periksa koneksi internet lalu coba lagi";
+  }finally{$("sendBtn").disabled=false;promptInput.focus();}
 }
-$("chatForm").addEventListener("submit",e=>{e.preventDefault();sendMessage()});
-$("messageInput").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,140)+"px"});
-$("messageInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});
-$("fileInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;if(file.size>200000){alert("File terlalu besar. Maksimal 200 KB.");e.target.value="";return}try{attachedText=await file.text();$("messageInput").placeholder="File "+file.name+" siap dikirim. Tulis pertanyaan..."}catch(err){alert("File tidak dapat dibaca.")}});
-function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Browser ini belum mendukung input suara. Coba Chrome.");return}const rec=new SR();rec.lang="id-ID";rec.onresult=e=>{$("messageInput").value+=e.results[0][0].transcript;$("messageInput").focus()};rec.onerror=()=>alert("Input suara tidak berhasil. Periksa izin mikrofon.");rec.start()}
-function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen?.().catch(()=>{})}else document.exitFullscreen?.()}
-function toggleGlow(){document.body.classList.toggle("soft-glow");document.querySelector(".space-bg").style.opacity=document.body.classList.contains("soft-glow")?".45":"1"}
+$("sendBtn").addEventListener("click",sendMessage);
+promptInput.addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
+function openDrawer(){$("drawer").classList.add("open");$("overlay").classList.add("show");}
+function closeDrawer(){$("drawer").classList.remove("open");$("overlay").classList.remove("show");}
+$("menuBtn").onclick=openDrawer;$("closeBtn").onclick=closeDrawer;$("overlay").onclick=closeDrawer;
+document.querySelectorAll(".menuitem").forEach(item=>item.addEventListener("click",()=>{
+  document.querySelectorAll(".menuitem").forEach(x=>x.classList.remove("active"));item.classList.add("active");closeDrawer();
+  const page=item.dataset.page;
+  if(page==="history"){showHistory();return;}
+  if(page==="home"){messages.innerHTML="";currentChat=[];$("welcome").style.display="block";return;}
+  const labels={explore:"Eksplorasi",features:"Fitur AI",settings:"Pengaturan",about:"Tentang OneWorld AI"};
+  addAI(labels[page]+": fitur ini akan kita kembangkan bertahap di OneWorld AI.",false);
+}));
+function showHistory(){
+  messages.innerHTML="";$("welcome").style.display="none";
+  if(!chats.length){addAI("Belum ada riwayat percakapan.",false);return;}
+  chats.forEach((chat,index)=>{
+    const row=document.createElement("div");row.className="message";
+    const b=document.createElement("button");b.className="bubble";b.style.cssText="text-align:left;color:white;background:rgba(25,65,125,.55);border:1px solid var(--line);cursor:pointer;width:100%";
+    b.textContent=(index+1)+". "+chat.title;
+    b.onclick=()=>{messages.innerHTML="";currentChat=chat.items||[];currentChat.forEach(m=>m.role==="user"?addUser(m.text):addAI(m.text,false));};
+    row.appendChild(b);messages.appendChild(row);
+  });
+}
+$("attachBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=()=>{const f=$("fileInput").files[0];if(f)promptInput.value+=(promptInput.value?" ":"")+"[Lampiran: "+f.name+"] ";promptInput.focus();};
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+  recognition=new SpeechRecognition();recognition.lang="id-ID";recognition.interimResults=true;
+  recognition.onstart=()=>$("micBtn").classList.add("active");
+  recognition.onend=()=>$("micBtn").classList.remove("active");
+  recognition.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;promptInput.value=t;};
+  $("micBtn").onclick=()=>{try{recognition.start();}catch(e){recognition.stop();}};
+}else{$("micBtn").onclick=()=>$("status").textContent="Fitur suara belum didukung browser ini";}
 </script>
 </body>
 </html>
