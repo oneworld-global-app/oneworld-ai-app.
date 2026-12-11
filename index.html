@@ -83,7 +83,21 @@ button{color:inherit}
 .chat-content{width:min(100%,850px);margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:10px 0 25px}
 .message{display:flex;gap:12px;align-items:flex-start;line-height:1.7;font-size:14px}
 .msg-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#176ed0,#0a2454);border:1px solid #3e9eff88;box-shadow:0 0 12px #087bff30}
-.msg-bubble{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-radius:14px;background:rgba(8,28,62,.75);border:1px solid rgba(75,142,224,.18)}
+.msg-bubble{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:10px 14px;border-radius:14px;background:rgba(8,28,62,.75);border:1px solid rgba(75,142,224,.18);line-height:1.75}
+.msg-bubble p{margin:0 0 10px}.msg-bubble p:last-child{margin-bottom:0}
+.msg-bubble h1,.msg-bubble h2,.msg-bubble h3{margin:14px 0 7px;line-height:1.3}
+.msg-bubble ul,.msg-bubble ol{margin:7px 0;padding-left:24px}.msg-bubble li{margin:4px 0}
+.msg-bubble strong{font-weight:800;color:#fff}.msg-bubble em{font-style:italic;color:#d7eaff}
+.msg-bubble code{font-family:ui-monospace,SFMono-Regular,monospace;background:rgba(0,0,0,.28);border:1px solid rgba(120,170,230,.2);padding:2px 5px;border-radius:5px;font-size:.92em}
+.msg-bubble pre{overflow-x:auto;padding:12px;border-radius:10px;background:#020918;border:1px solid rgba(90,150,230,.25)}
+.msg-bubble pre code{background:none;border:0;padding:0;white-space:pre}
+.msg-bubble blockquote{margin:8px 0;padding:5px 12px;border-left:3px solid #39baff;color:#c7dcf7;background:rgba(30,100,180,.12)}
+.msg-bubble a{color:#6ed3ff;text-decoration:underline}
+.typing-dots{display:inline-flex;gap:4px;margin-left:5px;vertical-align:middle}
+.typing-dots i{width:5px;height:5px;border-radius:50%;background:#8fdcff;animation:dotPulse 1s infinite ease-in-out}
+.typing-dots i:nth-child(2){animation-delay:.15s}.typing-dots i:nth-child(3){animation-delay:.3s}
+@keyframes dotPulse{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.typing-dots i{animation:none}}
 .message.user{flex-direction:row-reverse}.message.user .msg-bubble{background:rgba(17,68,135,.58);border-color:rgba(71,161,255,.25)}
 .typing{color:#a9c4e7;font-size:13px;padding-left:46px}
 .composer-wrap{width:min(100%,900px);margin:0 auto;padding:10px 20px max(12px,env(safe-area-inset-bottom));flex:0 0 auto}
@@ -229,10 +243,33 @@ function renderSettings(){renderPanel("Pengaturan","Pengaturan dasar tampilan On
  ])}
 function newChat(){currentChatId=null;$("chatView").innerHTML="";$("messageInput").value="";showPage("home")}
 function quickPrompt(text){showPage("home");$("messageInput").value=text;sendMessage()}
-function addMessage(text,role){const row=document.createElement("div");row.className="message "+(role==="user"?"user":"");const av=document.createElement("div");av.className="msg-avatar";av.textContent=role==="user"?"👤":"🌍";const bubble=document.createElement("div");bubble.className="msg-bubble";bubble.textContent=text;row.append(av,bubble);$("chatView").append(row);$("content").scrollTop=$("content").scrollHeight}
+function escapeHTML(value){return value.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function inlineMarkdown(value){let x=escapeHTML(value);x=x.replace(/`([^`]+)`/g,"<code>$1</code>");x=x.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");x=x.replace(/__(.+?)__/g,"<strong>$1</strong>");x=x.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,"$1<em>$2</em>");x=x.replace(/(^|[^_])_([^_\n]+)_(?!_)/g,"$1<em>$2</em>");x=x.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');return x;}
+function markdownToHTML(source){
+ const lines=source.replace(/\r/g,"").split("\n");let out=[],paragraph=[],listType=null,inCode=false,code=[];
+ const flushP=()=>{if(paragraph.length){out.push("<p>"+paragraph.map(inlineMarkdown).join("<br>")+"</p>");paragraph=[]}};
+ const closeList=()=>{if(listType){out.push("</"+listType+">");listType=null}};
+ for(const line of lines){
+  if(/^\s*```/.test(line)){flushP();closeList();if(!inCode){inCode=true;code=[]}else{out.push("<pre><code>"+escapeHTML(code.join("\n"))+"</code></pre>");inCode=false}continue}
+  if(inCode){code.push(line);continue}
+  const h=line.match(/^(#{1,3})\s+(.+)$/);if(h){flushP();closeList();const n=h[1].length;out.push("<h"+n+">"+inlineMarkdown(h[2])+"</h"+n+">");continue}
+  if(/^\s*[-*+]\s+/.test(line)){flushP();if(listType!=="ul"){closeList();out.push("<ul>");listType="ul"}out.push("<li>"+inlineMarkdown(line.replace(/^\s*[-*+]\s+/,""))+"</li>");continue}
+  if(/^\s*\d+[.)]\s+/.test(line)){flushP();if(listType!=="ol"){closeList();out.push("<ol>");listType="ol"}out.push("<li>"+inlineMarkdown(line.replace(/^\s*\d+[.)]\s+/,""))+"</li>");continue}
+  if(/^>\s?/.test(line)){flushP();closeList();out.push("<blockquote>"+inlineMarkdown(line.replace(/^>\s?/,""))+"</blockquote>");continue}
+  if(/^\s*([-*_])\1\1+\s*$/.test(line)){flushP();closeList();out.push("<hr>");continue}
+  if(!line.trim()){flushP();closeList();continue}paragraph.push(line);
+ }
+ if(inCode)out.push("<pre><code>"+escapeHTML(code.join("\n"))+"</code></pre>");flushP();closeList();return out.join("");
+}
+function addMessage(text,role){const row=document.createElement("div");row.className="message "+(role==="user"?"user":"");const av=document.createElement("div");av.className="msg-avatar";av.textContent=role==="user"?"👤":"🌍";const bubble=document.createElement("div");bubble.className="msg-bubble";if(role==="assistant")bubble.innerHTML=markdownToHTML(text);else bubble.textContent=text;row.append(av,bubble);$("chatView").append(row);$("content").scrollTop=$("content").scrollHeight;return bubble}
 function renderCurrentChat(){const view=$("chatView");view.innerHTML="";const chat=chats.find(c=>c.id===currentChatId);if(chat)chat.messages.forEach(m=>addMessage(m.text,m.role))}
 function renderHistoryPage(){const p=$("pageView");p.classList.remove("hidden");p.innerHTML="<h2>Riwayat Chat</h2><p>Pilih percakapan sebelumnya untuk melanjutkan.</p>";const list=document.createElement("div");list.className="page-list";if(!chats.length){let empty=document.createElement("div");empty.className="page-row";empty.textContent="Belum ada percakapan.";list.append(empty)}chats.forEach(c=>{let row=document.createElement("div");row.className="page-row";let label=document.createElement("strong");label.textContent=c.title||"Percakapan";let open=document.createElement("button");open.textContent="Buka";open.onclick=()=>{currentChatId=c.id;showPage("home")};row.append(label,open);list.append(row)});p.append(list)}
-function addTyping(){const t=document.createElement("div");t.className="typing";t.textContent="OneWorld sedang berpikir...";$("chatView").append(t);$("content").scrollTop=$("content").scrollHeight;return t}
+function addTyping(){const t=document.createElement("div");t.className="typing";t.innerHTML='OneWorld sedang berpikir<span class="typing-dots"><i></i><i></i><i></i></span>';$("chatView").append(t);$("content").scrollTop=$("content").scrollHeight;return t}
+async function typeAssistantReply(text){const row=document.createElement("div");row.className="message";const av=document.createElement("div");av.className="msg-avatar";av.textContent="🌍";const bubble=document.createElement("div");bubble.className="msg-bubble";row.append(av,bubble);$("chatView").append(row);
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;const step=reduce?text.length:Math.max(2,Math.min(12,Math.ceil(text.length/180)));const delay=reduce?0:16;
+ for(let i=0;i<text.length;i+=step){bubble.textContent=text.slice(0,Math.min(text.length,i+step));$("content").scrollTop=$("content").scrollHeight;if(delay)await new Promise(resolve=>setTimeout(resolve,delay));}
+ bubble.innerHTML=markdownToHTML(text);$("content").scrollTop=$("content").scrollHeight;return bubble;
+}
 async function sendMessage(){
  const typed=$("messageInput").value.trim();if(!typed&&!attachedText)return;
  const message=typed+(attachedText?"\n\nIsi file terlampir:\n"+attachedText:"");attachedText="";
@@ -248,7 +285,7 @@ async function sendMessage(){
   let data={};try{data=await response.json()}catch(e){throw new Error("Respons server tidak terbaca.")};
   if(!response.ok)throw new Error(data.error||data.message||("Server error "+response.status));
   const reply=data.reply||data.output||"Maaf, belum ada jawaban dari OneWorld.";
-  typing.remove();chat.messages.push({role:"assistant",text:reply});addMessage(reply,"assistant");saveChats();
+  typing.remove();chat.messages.push({role:"assistant",text:reply});await typeAssistantReply(reply);saveChats();
  }catch(err){typing.remove();const msg="Koneksi gagal: "+(err.message||"Periksa internet dan coba lagi.");chat.messages.push({role:"assistant",text:msg});addMessage(msg,"assistant");saveChats()}
 }
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();sendMessage()});
