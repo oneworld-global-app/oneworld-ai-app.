@@ -81,6 +81,9 @@ Aturan:
 - Jangan mengarang informasi.
 - Jika tidak mengetahui sesuatu, katakan dengan jujur.
 `,
+tools: [
+  { type: "google_search" }
+],
 
             input: message
           })
