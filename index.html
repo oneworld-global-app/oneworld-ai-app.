@@ -1,20 +1,19 @@
-<!DOCTYPE html>
-<html lang="id">
+<!DOCTYPE html><html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>OneWorld AI</title>
-
-<style>
+<meta name="theme-color" content="#080F1D">
+<title>OneWorld AI</title><style>
 :root {
-  --bg: #0B1220;
-  --panel: #111C2E;
-  --panel2: #17243A;
-  --border: #263650;
+  --bg: #080F1D;
+  --sidebar: #0B1526;
+  --panel: #111E32;
+  --panel-hover: #192943;
+  --border: #24344D;
   --text: #E8EDF5;
-  --muted: #9AA9BD;
+  --muted: #91A1B8;
   --accent: #5279B9;
+  --accent-hover: #648CCB;
 }
 
 * {
@@ -23,346 +22,764 @@
 
 body {
   margin: 0;
-  min-height: 100vh;
   background: var(--bg);
   color: var(--text);
   font-family: Arial, sans-serif;
+  height: 100vh;
+  overflow: hidden;
 }
+
+/* LAYOUT */
 
 .app {
-  max-width: 950px;
-  margin: auto;
-  min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  padding: 20px;
+  height: 100vh;
+  width: 100%;
 }
 
-header {
+/* SIDEBAR */
+
+.sidebar {
+  width: 265px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 4px 20px;
-  border-bottom: 1px solid var(--border);
+  flex-direction: column;
+  padding: 20px 14px;
+  flex-shrink: 0;
+  transition: transform .25s ease;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+  padding: 5px 8px 25px;
 }
 
 .logo {
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
-  background: var(--panel2);
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #263F62, #14243C);
   display: grid;
   place-items: center;
-  font-size: 22px;
+  font-size: 21px;
 }
 
-.brand h2 {
-  margin: 0;
-  font-size: 19px;
+.brand-name {
+  font-size: 18px;
+  font-weight: bold;
   letter-spacing: .3px;
 }
 
-.brand span {
+.brand-sub {
+  font-size: 11px;
   color: var(--muted);
-  font-size: 12px;
+  margin-top: 4px;
 }
 
 .new-chat {
+  width: 100%;
+  padding: 13px;
   border: 1px solid var(--border);
+  border-radius: 11px;
   background: var(--panel);
   color: var(--text);
-  border-radius: 10px;
-  padding: 10px 14px;
+  text-align: left;
+  font-size: 14px;
   cursor: pointer;
 }
 
-.new-chat:hover {
-  background: var(--panel2);
+.new-chat:hover,
+.history-item:hover {
+  background: var(--panel-hover);
 }
 
-main {
+.sidebar-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin: 27px 8px 12px;
+}
+
+.search-box {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px;
+  color: var(--text);
+  outline: none;
+  font-size: 13px;
+}
+
+.history {
   flex: 1;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+
+.history-item {
+  padding: 11px;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.history-item.active {
+  background: var(--panel-hover);
+  color: var(--text);
+}
+
+.sidebar-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+}
+
+.profile-icon {
+  width: 34px;
+  height: 34px;
+  background: #1C3453;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.profile-name {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.profile-status {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* MAIN */
+
+.main {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  max-width: 760px;
-  margin: auto;
-  padding: 30px 0;
+  position: relative;
 }
 
+.topbar {
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 25px;
+  border-bottom: 1px solid rgba(36,52,77,.5);
+}
+
+.menu-button {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.model-name {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.model-status {
+  color: #91A1B8;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.chat-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 25px 20px;
+}
+
+.chat-content {
+  width: 100%;
+  max-width: 800px;
+  margin: auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* WELCOME */
+
 .welcome {
+  margin: auto;
   text-align: center;
-  margin: auto 0 25px;
+  padding: 35px 10px;
+}
+
+.welcome-logo {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 23px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #203A5D, #101D32);
+  display: grid;
+  place-items: center;
+  font-size: 30px;
 }
 
 .welcome h1 {
   font-size: 30px;
-  margin-bottom: 10px;
   font-weight: 600;
+  margin: 0 0 13px;
 }
 
 .welcome p {
   color: var(--muted);
-  line-height: 1.7;
   font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
 }
 
-#messages {
+/* SUGGESTIONS */
+
+.suggestions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 35px;
+}
+
+.suggestion {
+  text-align: left;
+  padding: 15px;
+  border: 1px solid var(--border);
+  background: rgba(17,30,50,.65);
+  border-radius: 12px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.suggestion:hover {
+  background: var(--panel-hover);
+}
+
+.suggestion span {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+/* MESSAGES */
+
+.messages {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  margin-bottom: 25px;
+  gap: 24px;
+  padding-bottom: 25px;
 }
 
 .message {
   max-width: 85%;
-  padding: 15px 17px;
-  border-radius: 15px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.8;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 15px;
 }
 
-.user {
+.user-message {
   align-self: flex-end;
-  background: #203654;
-  border: 1px solid #304d70;
+  background: #1A2C45;
+  border: 1px solid #2B4260;
+  border-radius: 17px 17px 4px 17px;
+  padding: 13px 17px;
 }
 
-.ai {
+.ai-message {
   align-self: flex-start;
-  background: var(--panel);
-  border: 1px solid var(--border);
+  padding: 5px 2px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.ai-label {
+  color: #8EAAD0;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+/* COMPOSER */
+
+.composer-wrap {
+  padding: 12px 20px 8px;
+  width: 100%;
+  max-width: 840px;
+  margin: 0 auto;
 }
 
 .composer {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
   padding: 12px;
+  border: 1px solid #2A3B55;
+  border-radius: 18px;
+  background: #111E32;
+  box-shadow: 0 8px 35px #0003;
 }
 
-textarea {
-  display: block;
-  width: 100%;
-  min-height: 65px;
-  max-height: 180px;
-  resize: vertical;
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 150px;
+  resize: none;
+  background: transparent;
   border: none;
   outline: none;
-  background: transparent;
   color: var(--text);
-  font-size: 16px;
+  font-size: 15px;
+  line-height: 1.6;
   font-family: inherit;
-  padding: 8px;
+  padding: 9px 4px;
 }
 
-textarea::placeholder {
-  color: #8495AA;
+.composer textarea::placeholder {
+  color: #8292A9;
 }
 
-.composer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 8px;
+.icon-button {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #192943;
+  color: #C5D2E4;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
 }
 
-.hint {
-  color: var(--muted);
-  font-size: 11px;
+.icon-button:hover {
+  background: #243A59;
 }
 
-.send {
+.send-button {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 13px;
   background: var(--accent);
   color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 11px 20px;
-  font-size: 14px;
+  font-size: 21px;
   font-weight: bold;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
-.send:hover {
-  background: #638BCB;
+.send-button:hover {
+  background: var(--accent-hover);
 }
 
-.send:disabled {
+.send-button:disabled {
   opacity: .5;
   cursor: not-allowed;
 }
 
-footer {
+.composer-hint {
   text-align: center;
-  color: #73839A;
-  font-size: 12px;
-  padding: 15px 0 5px;
+  color: #72839B;
+  font-size: 10px;
+  padding: 10px 0 4px;
 }
 
-@media (max-width: 600px) {
-  .app {
-    padding: 12px;
+.footer {
+  text-align: center;
+  font-size: 10px;
+  color: #64758D;
+  padding-bottom: 12px;
+}
+
+/* MOBILE */
+
+.overlay {
+  display: none;
+}
+
+@media(max-width: 700px) {
+  .sidebar {
+    position: fixed;
+    z-index: 20;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
   }
 
-  header {
-    padding: 10px 2px 16px;
+  .sidebar.open {
+    transform: translateX(0);
   }
 
-  .brand h2 {
-    font-size: 17px;
+  .overlay.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #0009;
+    z-index: 15;
+  }
+
+  .menu-button {
+    display: block;
+  }
+
+  .topbar {
+    padding: 0 15px;
+  }
+
+  .chat-area {
+    padding: 15px 13px;
   }
 
   .welcome h1 {
-    font-size: 25px;
+    font-size: 24px;
+  }
+
+  .welcome p {
+    font-size: 13px;
+  }
+
+  .suggestions {
+    grid-template-columns: 1fr;
+    margin-top: 25px;
+  }
+
+  .composer-wrap {
+    padding: 10px 12px 5px;
   }
 
   .message {
     max-width: 92%;
-  }
-
-  .hint {
-    display: none;
+    font-size: 14px;
   }
 }
-</style>
-</head>
-
-<body>
-
-<div class="app">
-
-<header>
-  <div class="brand">
+</style></head><body><div class="app"><aside class="sidebar" id="sidebar">  <div class="brand">
     <div class="logo">🌍</div>
     <div>
-      <h2>OneWorld AI</h2>
-      <span>AI for Everyone</span>
+      <div class="brand-name">OneWorld AI</div>
+      <div class="brand-sub">AI for Everyone</div>
     </div>
+  </div>  <button class="new-chat" id="newChat">
+    ＋ &nbsp; Chat Baru
+  </button>  <div class="sidebar-label">RIWAYAT CHAT</div><input
+class="search-box"
+id="searchHistory"
+placeholder="Cari percakapan..."
+
+«»
+
+  <div class="history" id="history"></div>  <div class="sidebar-bottom">
+    <div class="profile">
+      <div class="profile-icon">O</div>
+      <div>
+        <div class="profile-name">OneWorld AI</div>
+        <div class="profile-status">Personal Assistant</div>
+      </div>
+    </div>
+  </div></aside><div class="overlay" id="overlay"></div><section class="main">  <header class="topbar"><button class="menu-button" id="menuButton">☰</button>
+
+<div>
+  <div class="model-name">OneWorld AI</div>
+  <div class="model-status">● AI Assistant</div>
+</div>
+
+<div style="font-size:12px;color:#91A1B8">
+  Deep Navy
+</div>
+
+  </header>  <div class="chat-area" id="chatArea"><div class="chat-content">
+
+  <div class="welcome" id="welcome">
+
+    <div class="welcome-logo">🌍</div>
+
+    <h1>Apa yang bisa saya bantu?</h1>
+
+    <p>
+      Selamat datang di OneWorld AI.<br>
+      Teman berpikir, belajar, dan berkreasi.
+    </p>
+
+    <div class="suggestions">
+
+      <button class="suggestion" data-prompt="Bantu saya mencari ide bisnis digital.">
+        ✦ Ide Bisnis
+        <span>Temukan peluang dan ide baru.</span>
+      </button>
+
+      <button class="suggestion" data-prompt="Bantu saya belajar teknologi dan pemrograman dari nol.">
+        ◈ Belajar Teknologi
+        <span>Pelajari hal baru bersama AI.</span>
+      </button>
+
+      <button class="suggestion" data-prompt="Bantu saya membuat produk digital yang menarik.">
+        ✧ Produk Digital
+        <span>Buat sesuatu yang bernilai.</span>
+      </button>
+
+      <button class="suggestion" data-prompt="Bantu saya membuat strategi pemasaran.">
+        ↗ Strategi Pemasaran
+        <span>Kembangkan ide dan bisnis.</span>
+      </button>
+
+    </div>
+
   </div>
 
-  <button class="new-chat" id="new-chat">
-    + Chat Baru
-  </button>
-</header>
-
-<main>
-
-  <section class="welcome" id="welcome">
-    <h1>Selamat datang di OneWorld AI</h1>
-    <p>
-      Satu dunia, satu kecerdasan buatan.<br>
-      Apa yang ingin kamu ketahui hari ini?
-    </p>
-  </section>
-
-  <div id="messages" aria-live="polite"></div>
-
-  <form id="chat-form">
-    <div class="composer">
-
-      <textarea
-        id="message"
-        placeholder="Tanyakan sesuatu kepada OneWorld AI..."
-        required
-      ></textarea>
-
-      <div class="composer-bottom">
-        <span class="hint">Enter untuk mengirim · Shift + Enter untuk baris baru</span>
-
-        <button class="send" id="send-button" type="submit">
-          Kirim ↑
-        </button>
-      </div>
-
-    </div>
-  </form>
-
-</main>
-
-<footer>
-  OneWorld AI © 2026
-</footer>
+  <div class="messages" id="messages"></div>
 
 </div>
 
-<script>
-const form = document.getElementById("chat-form");
-const messages = document.getElementById("messages");
-const messageInput = document.getElementById("message");
-const button = document.getElementById("send-button");
-const welcome = document.getElementById("welcome");
-const newChat = document.getElementById("new-chat");
+  </div>  <div class="composer-wrap"><form id="chatForm">
 
-function addMessage(text, type) {
+  <div class="composer">
+
+    <textarea
+      id="message"
+      placeholder="Kirim pesan ke OneWorld AI..."
+      rows="1"
+      required
+    ></textarea>
+
+    <button
+      type="button"
+      class="icon-button"
+      id="micButton"
+      title="Gunakan suara"
+    >
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="9" y="2" width="6" height="13" rx="3"/>
+        <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>
+      </svg>
+    </button>
+
+    <button
+      type="submit"
+      class="send-button"
+      id="sendButton"
+      title="Kirim pesan"
+    >
+      ↑
+    </button>
+
+  </div>
+
+</form>
+
+<div class="composer-hint">
+  OneWorld AI dapat membuat kesalahan. Periksa informasi penting.
+</div>
+
+  </div>  <div class="footer">
+    OneWorld AI © 2026
+  </div></section>
+</div><script>
+const API_URL =
+"https://late-sea-9f2b.ramsonmanalu28.workers.dev/api/chat";
+
+const form = document.getElementById("chatForm");
+const input = document.getElementById("message");
+const messages = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const sendButton = document.getElementById("sendButton");
+const historyBox = document.getElementById("history");
+
+let chats = [];
+let currentChatId = null;
+let sending = false;
+
+try {
+  chats = JSON.parse(localStorage.getItem("oneworld_chats")) || [];
+} catch {
+  chats = [];
+}
+
+function saveChats() {
+  try {
+    localStorage.setItem("oneworld_chats", JSON.stringify(chats));
+  } catch {
+    console.warn("Riwayat tidak dapat disimpan.");
+  }
+}
+
+function createChat() {
+  const chat = {
+    id: Date.now().toString(),
+    title: "Percakapan baru",
+    messages: []
+  };
+
+  chats.unshift(chat);
+  currentChatId = chat.id;
+
+  saveChats();
+  renderHistory();
+  renderChat();
+
+  input.focus();
+  closeSidebar();
+}
+
+function getCurrentChat() {
+  return chats.find(chat => chat.id === currentChatId);
+}
+
+function renderHistory(filter = "") {
+  historyBox.innerHTML = "";
+
+  chats
+    .filter(chat => chat.title.toLowerCase().includes(filter.toLowerCase()))
+    .forEach(chat => {
+      const item = document.createElement("div");
+
+      item.className =
+        "history-item" +
+        (chat.id === currentChatId ? " active" : "");
+
+      item.textContent = chat.title;
+
+      item.addEventListener("click", () => {
+        currentChatId = chat.id;
+        renderHistory();
+        renderChat();
+        closeSidebar();
+      });
+
+      historyBox.appendChild(item);
+    });
+}
+
+function renderChat() {
+  const chat = getCurrentChat();
+
+  messages.innerHTML = "";
+
+  if (!chat || chat.messages.length === 0) {
+    welcome.style.display = "block";
+    return;
+  }
+
+  welcome.style.display = "none";
+
+  chat.messages.forEach(msg => {
+    addMessageElement(msg.text, msg.role);
+  });
+
+  scrollToBottom();
+}
+
+function addMessageElement(text, role) {
   const div = document.createElement("div");
 
-  div.className = "message " + type;
-  div.textContent = text;
+  if (role === "user") {
+    div.className = "message user-message";
+    div.textContent = text;
+  } else {
+    div.className = "message ai-message";
+
+    const label = document.createElement("div");
+    label.className = "ai-label";
+    label.textContent = "🌍 OneWorld AI";
+
+    const content = document.createElement("div");
+    content.textContent = text;
+
+    div.appendChild(label);
+    div.appendChild(content);
+  }
 
   messages.appendChild(div);
-
-  div.scrollIntoView({
-    behavior: "smooth",
-    block: "end"
-  });
 
   return div;
 }
 
-newChat.addEventListener("click", function() {
-  messages.innerHTML = "";
-  welcome.style.display = "block";
-  messageInput.value = "";
-  messageInput.focus();
-});
+function scrollToBottom() {
+  const area = document.getElementById("chatArea");
 
-messageInput.addEventListener("keydown", function(event) {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    form.requestSubmit();
+  area.scrollTo({
+    top: area.scrollHeight,
+    behavior: "smooth"
+  });
+}
+
+async function sendMessage(text) {
+  if (sending || !text.trim()) return;
+
+  if (!currentChatId) {
+    createChat();
   }
-});
 
-form.addEventListener("submit", async function(event) {
-  event.preventDefault();
+  const chat = getCurrentChat();
 
-  const message = messageInput.value.trim();
+  if (!chat) return;
 
-  if (!message || button.disabled) return;
+  sending = true;
+  sendButton.disabled = true;
 
   welcome.style.display = "none";
 
-  addMessage(message, "user");
+  chat.messages.push({
+    role: "user",
+    text: text
+  });
 
-  messageInput.value = "";
-  button.disabled = true;
+  if (chat.title === "Percakapan baru") {
+    chat.title = text.slice(0, 35);
+  }
 
-  const loading = addMessage(
+  saveChats();
+  renderHistory();
+
+  addMessageElement(text, "user");
+
+  input.value = "";
+  input.style.height = "auto";
+
+  const loading = addMessageElement(
     "OneWorld AI sedang berpikir...",
     "ai"
   );
 
+  scrollToBottom();
+
   try {
-    const response = await fetch(
-      "https://late-sea-9f2b.ramsonmanalu28.workers.dev/api/chat",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          message: message
-        })
-      }
-    );
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: text
+      })
+    });
 
     const raw = await response.text();
 
@@ -375,23 +792,135 @@ form.addEventListener("submit", async function(event) {
     }
 
     if (!response.ok) {
-      loading.textContent =
-        data.error || "Terjadi kesalahan saat menghubungi AI.";
-    } else {
-      loading.textContent =
-        data.reply || "OneWorld AI tidak memberikan jawaban.";
+      throw new Error(
+        data.error || "Server mengalami masalah."
+      );
     }
 
+    const answer =
+      data.reply || "OneWorld AI tidak memberikan jawaban.";
+
+    loading.querySelector("div:last-child").textContent = answer;
+
+    chat.messages.push({
+      role: "ai",
+      text: answer
+    });
+
+    saveChats();
+
   } catch (error) {
-    loading.textContent =
-      "Koneksi gagal: " + error.message;
+    loading.querySelector("div:last-child").textContent =
+      "Maaf, terjadi kesalahan: " + error.message;
 
   } finally {
-    button.disabled = false;
-    messageInput.focus();
+    sending = false;
+    sendButton.disabled = false;
+    input.focus();
+    scrollToBottom();
+  }
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+
+  sendMessage(input.value.trim());
+});
+
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height =
+    Math.min(input.scrollHeight, 150) + "px";
+});
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
   }
 });
-</script>
 
-</body>
+document.getElementById("newChat")
+.addEventListener("click", createChat);
+
+document.getElementById("searchHistory")
+.addEventListener("input", event => {
+  renderHistory(event.target.value);
+});
+
+document.querySelectorAll(".suggestion")
+.forEach(button => {
+  button.addEventListener("click", () => {
+    input.value = button.dataset.prompt;
+    sendMessage(input.value);
+  });
+});
+
+/* MOBILE SIDEBAR */
+
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+
+document.getElementById("menuButton")
+.addEventListener("click", () => {
+  sidebar.classList.add("open");
+  overlay.classList.add("show");
+});
+
+function closeSidebar() {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+}
+
+overlay.addEventListener("click", closeSidebar);
+
+/* VOICE INPUT */
+
+const micButton = document.getElementById("micButton");
+
+micButton.addEventListener("click", () => {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Fitur suara belum didukung browser ini.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "id-ID";
+  recognition.interimResults = false;
+
+  micButton.style.background = "#5279B9";
+
+  recognition.onresult = event => {
+    input.value +=
+      event.results[0][0].transcript;
+
+    input.dispatchEvent(new Event("input"));
+  };
+
+  recognition.onerror = () => {
+    alert("Tidak dapat mengenali suara.");
+  };
+
+  recognition.onend = () => {
+    micButton.style.background = "";
+  };
+
+  recognition.start();
+});
+
+/* LOAD */
+
+if (chats.length > 0) {
+  currentChatId = chats[0].id;
+  renderHistory();
+  renderChat();
+} else {
+  renderHistory();
+}
+</script></body>
 </html>
