@@ -43,7 +43,8 @@ button{color:inherit}
 .planet-horizon{position:absolute;width:125%;height:38%;left:-12%;bottom:-25%;border-radius:50% 50% 0 0;
  background:radial-gradient(ellipse at 50% 0%,rgba(33,145,255,.35),transparent 14%),linear-gradient(180deg,rgba(8,52,119,.8),rgba(2,12,35,.96));
  border-top:2px solid rgba(80,190,255,.8);box-shadow:0 -10px 45px rgba(0,126,255,.30),inset 0 18px 45px rgba(0,130,255,.14)}
-.sidebar{width:270px;flex:0 0 270px;position:relative;z-index:5;background:rgba(3,13,32,.90);border-right:1px solid var(--line);backdrop-filter:blur(18px);display:flex;flex-direction:column;padding:20px 14px 14px;min-height:0}
+.sidebar{width:40vw;max-width:360px;min-width:250px;position:fixed;inset:0 0 0 auto;z-index:30;background:rgba(3,13,32,.97);border-left:1px solid var(--line);backdrop-filter:blur(22px);display:flex;flex-direction:column;padding:20px 14px 14px;min-height:0;transform:translateX(105%);transition:transform .24s ease;box-shadow:-18px 0 50px #0008}
+.sidebar.open{transform:translateX(0)}
 .brand{display:flex;align-items:center;gap:12px;padding:3px 8px 22px}
 .brand-orb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:27px;background:radial-gradient(circle at 35% 28%,#b9f4ff,#167ce8 36%,#071b50 72%);box-shadow:0 0 20px #168cff88,inset 0 0 12px #b6eeff88}
 .brand-name{font-size:20px;font-weight:800;letter-spacing:-.5px}
@@ -67,7 +68,7 @@ button{color:inherit}
 .topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid rgba(78,139,216,.12);background:rgba(3,13,32,.18);backdrop-filter:blur(8px)}
 .top-left{display:flex;align-items:center;gap:12px}.top-title{font-size:14px;font-weight:700;color:#dceaff}
 .top-actions{display:flex;gap:10px}.top-icon,.menu-toggle{width:38px;height:36px;border-radius:12px;border:1px solid var(--line);background:rgba(11,33,70,.65);cursor:pointer}
-.menu-toggle{display:none}
+.menu-toggle{display:block}
 .content{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:24px 24px 0}
 .home{width:min(100%,920px);margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 0 26px}
 .hero-earth{font-size:clamp(65px,10vw,112px);line-height:1.1;filter:drop-shadow(0 0 12px #4ac9ff) drop-shadow(0 0 28px #087cff);margin-bottom:2px}
@@ -83,7 +84,8 @@ button{color:inherit}
 .chat-content{width:min(100%,850px);margin:0 auto;display:flex;flex-direction:column;gap:18px;padding:10px 0 25px}
 .message{display:flex;gap:12px;align-items:flex-start;line-height:1.7;font-size:14px}
 .msg-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#176ed0,#0a2454);border:1px solid #3e9eff88;box-shadow:0 0 12px #087bff30}
-.msg-bubble{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:10px 14px;border-radius:14px;background:rgba(8,28,62,.75);border:1px solid rgba(75,142,224,.18);line-height:1.75}
+.msg-bubble{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:0;border-radius:0;background:transparent;border:0;line-height:1.75}
+.message.user .msg-bubble{padding:10px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(17,92,183,.92),rgba(20,62,135,.92));border:1px solid rgba(93,174,255,.34);box-shadow:0 5px 18px rgba(0,76,180,.18)}
 .msg-bubble p{margin:0 0 10px}.msg-bubble p:last-child{margin-bottom:0}
 .msg-bubble h1,.msg-bubble h2,.msg-bubble h3{margin:14px 0 7px;line-height:1.3}
 .msg-bubble ul,.msg-bubble ol{margin:7px 0;padding-left:24px}.msg-bubble li{margin:4px 0}
@@ -98,7 +100,7 @@ button{color:inherit}
 .typing-dots i:nth-child(2){animation-delay:.15s}.typing-dots i:nth-child(3){animation-delay:.3s}
 @keyframes dotPulse{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.typing-dots i{animation:none}}
-.message.user{flex-direction:row-reverse}.message.user .msg-bubble{background:rgba(17,68,135,.58);border-color:rgba(71,161,255,.25)}
+.message.user{flex-direction:row-reverse}
 .typing{color:#a9c4e7;font-size:13px;padding-left:46px}
 .composer-wrap{width:min(100%,900px);margin:0 auto;padding:10px 20px max(12px,env(safe-area-inset-bottom));flex:0 0 auto}
 .composer{display:flex;align-items:flex-end;gap:9px;border:1px solid rgba(67,151,255,.55);border-radius:24px;padding:10px 11px;background:rgba(5,20,48,.92);box-shadow:0 0 22px rgba(0,104,255,.22),inset 0 1px rgba(255,255,255,.05);backdrop-filter:blur(16px)}
@@ -114,12 +116,12 @@ button{color:inherit}
 .page-list{display:grid;gap:10px;margin-top:18px}
 .page-row{padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(13,39,82,.48);display:flex;justify-content:space-between;gap:12px;align-items:center}
 .page-row button{border:1px solid var(--line);border-radius:9px;background:#0b4b9b;padding:8px 12px;cursor:pointer}
-.mobile-scrim{display:none}
+.mobile-scrim{display:none;position:fixed;inset:0;background:rgba(0,5,18,.55);z-index:29}
 .hidden{display:none!important}
 @media(max-width:760px){
- .sidebar{position:fixed;inset:0 auto 0 0;width:min(285px,86vw);transform:translateX(-105%);transition:transform .22s ease;z-index:20;box-shadow:18px 0 50px #0009}
+ .sidebar{width:40vw;min-width:0;max-width:360px;inset:0 0 0 auto;z-index:30;transform:translateX(105%);box-shadow:-18px 0 50px #0009}
  .sidebar.open{transform:translateX(0)}
- .mobile-scrim.show{display:block;position:fixed;inset:0;background:rgba(0,5,18,.58);z-index:19}
+ .mobile-scrim.show{display:block;position:fixed;inset:0;background:rgba(0,5,18,.58);z-index:29}
  .menu-toggle{display:block}
  .topbar{height:52px;flex-basis:52px;padding:0 12px}
  .top-actions{gap:6px}.top-icon{width:34px;height:33px}
@@ -140,6 +142,7 @@ button{color:inherit}
  .page-panel{margin:12px auto;padding:18px}
 }
 @media(max-width:380px){
+ .sidebar{width:40vw;min-width:0;padding:16px 9px}.sidebar .brand-name{font-size:15px}.sidebar .brand-tag{font-size:9px}.sidebar .nav-btn{font-size:11px;padding:10px 7px;gap:6px}.sidebar .side-promo{padding:9px 5px}.sidebar .profile{font-size:10px}
  .quick-grid{grid-template-columns:1fr}
  .quick-card{min-height:78px}
  .home h1{font-size:29px}
@@ -155,7 +158,7 @@ button{color:inherit}
   <button class="new-chat" onclick="newChat()">＋ &nbsp; Chat Baru</button>
   <nav class="nav">
    <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Beranda</button>
-   <button class="nav-btn" data-page="history" onclick="showPage('history')"><span class="ico">◷</span>Riwayat Chat</button>
+   <button class="nav-btn" data-page="history" onclick="showPage('history')"><span class="ico">◷</span>Riwayat</button>
    <button class="nav-btn" data-page="agents" onclick="showPage('agents')"><span class="ico">⬡</span>AI Agent</button>
    <button class="nav-btn" data-page="explore" onclick="showPage('explore')"><span class="ico">◎</span>Eksplorasi</button>
    <button class="nav-btn" data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span>Pengaturan</button>
@@ -192,7 +195,7 @@ button{color:inherit}
     <input type="file" id="fileInput" class="hidden" accept=".txt,.md,.csv,.json">
     <button type="button" class="tool-btn" title="Lampirkan file teks" onclick="document.getElementById('fileInput').click()">＋</button>
     <textarea id="messageInput" rows="1" placeholder="Tanyakan apa saja kepada OneWorld..."></textarea>
-    <button type="button" class="tool-btn" title="Input suara" onclick="startVoice()">♩</button>
+    <button type="button" class="tool-btn" title="Input suara" onclick="startVoice()">🎙</button>
     <button type="submit" class="tool-btn send-btn" title="Kirim">➤</button>
    </form>
    <div class="disclaimer">OneWorld AI dapat membuat kesalahan. Periksa informasi penting.</div>
@@ -266,7 +269,7 @@ function renderCurrentChat(){const view=$("chatView");view.innerHTML="";const ch
 function renderHistoryPage(){const p=$("pageView");p.classList.remove("hidden");p.innerHTML="<h2>Riwayat Chat</h2><p>Pilih percakapan sebelumnya untuk melanjutkan.</p>";const list=document.createElement("div");list.className="page-list";if(!chats.length){let empty=document.createElement("div");empty.className="page-row";empty.textContent="Belum ada percakapan.";list.append(empty)}chats.forEach(c=>{let row=document.createElement("div");row.className="page-row";let label=document.createElement("strong");label.textContent=c.title||"Percakapan";let open=document.createElement("button");open.textContent="Buka";open.onclick=()=>{currentChatId=c.id;showPage("home")};row.append(label,open);list.append(row)});p.append(list)}
 function addTyping(){const t=document.createElement("div");t.className="typing";t.innerHTML='OneWorld sedang berpikir<span class="typing-dots"><i></i><i></i><i></i></span>';$("chatView").append(t);$("content").scrollTop=$("content").scrollHeight;return t}
 async function typeAssistantReply(text){const row=document.createElement("div");row.className="message";const av=document.createElement("div");av.className="msg-avatar";av.textContent="🌍";const bubble=document.createElement("div");bubble.className="msg-bubble";row.append(av,bubble);$("chatView").append(row);
- const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;const step=reduce?text.length:Math.max(2,Math.min(12,Math.ceil(text.length/180)));const delay=reduce?0:16;
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;const step=reduce?text.length:Math.max(1,Math.min(3,Math.ceil(text.length/700)));const delay=reduce?0:28;
  for(let i=0;i<text.length;i+=step){bubble.textContent=text.slice(0,Math.min(text.length,i+step));$("content").scrollTop=$("content").scrollHeight;if(delay)await new Promise(resolve=>setTimeout(resolve,delay));}
  bubble.innerHTML=markdownToHTML(text);$("content").scrollTop=$("content").scrollHeight;return bubble;
 }
