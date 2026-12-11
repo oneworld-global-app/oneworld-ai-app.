@@ -237,8 +237,9 @@ async function sendMessage(){
  const typed=$("messageInput").value.trim();if(!typed&&!attachedText)return;
  const message=typed+(attachedText?"\n\nIsi file terlampir:\n"+attachedText:"");attachedText="";
  $("fileInput").value="";
- if(currentPage!=="home")showPage("home");
  if(!currentChatId){currentChatId=Date.now();chats.unshift({id:currentChatId,title:message.slice(0,42),messages:[]})}
+ // Always switch from the welcome screen to the active conversation before rendering messages.
+ showPage("home");
  const chat=chats.find(c=>c.id===currentChatId);if(!chat)return;
  chat.messages.push({role:"user",text:message});$("messageInput").value="";$("messageInput").style.height="auto";
  addMessage(message,"user");const typing=addTyping();saveChats();
