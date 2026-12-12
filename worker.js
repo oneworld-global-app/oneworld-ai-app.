@@ -1,3 +1,4 @@
+import { PDFDocument, StandardFonts } from "pdf-lib";
 export default {
   async fetch(request, env) {
     const cors = {
@@ -28,9 +29,107 @@ export default {
       });
     }
 
-    if (request.method !== "POST" || url.pathname !== "/api/chat") {
-      return json({ error: "Not found" }, 404);
+    if (request.method === "POST" && url.pathname === "/api/pdf") {
+  try {
+    const body = await request.json();
+    const title = String(body.title || "Dokumen OneWorld");
+    const content = String(body.content || "").trim();
+
+    if (!content) {
+      return json({ error: "Isi dokumen kosong." }, 400);
     }
+
+    const pdfDoc = await PDFDocument.create();
+    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+
+    const margin = 50;
+    const fontSize = 11;
+    const lineHeight = 16;
+    const pageWidth = 595;
+    const pageHeight = 842;
+    const maxWidth = pageWidth - margin * 2;
+
+    let page = pdfDoc.addPage([pageWidth, pageHeight]);
+    let y = pageHeight - margin;
+
+    page.drawText(title, {
+      x: margin,
+      y,
+      size: 18,
+      font: boldFont
+    });
+
+    y -= 35;
+
+    for (const paragraph of content.split("\n")) {
+      const words = paragraph.split(/\s+/);
+      let line = "";
+
+      for (const word of words) {
+        const testLine = line ? line + " " + word : word;
+
+        if (font.widthOfTextAtSize(testLine, fontSize) > maxWidth) {
+          if (y < margin + lineHeight) {
+            page = pdfDoc.addPage([pageWidth, pageHeight]);
+            y = pageHeight - margin;
+          }
+
+          page.drawText(line, {
+            x: margin,
+            y,
+            size: fontSize,
+            font
+          });
+
+          y -= lineHeight;
+          line = word;
+        } else {
+          line = testLine;
+        }
+      }
+
+      if (line) {
+        if (y < margin + lineHeight) {
+          page = pdfDoc.addPage([pageWidth, pageHeight]);
+          y = pageHeight - margin;
+        }
+
+        page.drawText(line, {
+          x: margin,
+          y,
+          size: fontSize,
+          font
+        });
+
+        y -= lineHeight;
+      }
+
+      y -= 8;
+    }
+
+    const pdfBytes = await pdfDoc.save();
+    const safeTitle = title.replace(/[^a-z0-9-_]/gi, "_").slice(0, 60);
+
+    return new Response(pdfBytes, {
+      headers: {
+        ...cors,
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${safeTitle || "OneWorld"}.pdf"`
+      }
+    });
+
+  } catch (error) {
+    return json({
+      error: "Gagal membuat PDF.",
+      details: error.message
+    }, 500);
+  }
+}
+
+if (request.method !== "POST" || url.pathname !== "/api/chat") {
+  return json({ error: "Not found" }, 404);
+}
 
     try {
       const body = await request.json();
