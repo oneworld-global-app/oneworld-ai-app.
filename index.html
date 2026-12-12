@@ -1,89 +1,573 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OneWorld AI</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+:root{
+  --bg:#050b1b;
+  --panel:#0c1730;
+  --text:#ffffff;
+  --muted:#9aabc9;
+  --blue:#168cff;
+  --border:rgba(120,170,255,.18);
+}
+
+body{
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow:hidden;
+}
+
+body.light{
+  --bg:#eef4ff;
+  --panel:#ffffff;
+  --text:#10203c;
+  --muted:#61718e;
+  --border:rgba(30,70,130,.18);
+}
+
+button,input{
+  font-family:inherit;
+}
+
+button{
+  cursor:pointer;
+}
+
+#stars{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-2;
+  pointer-events:none;
+}
+
+.app{
+  width:100%;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  max-width:1100px;
+  margin:auto;
+  position:relative;
+}
+
+header{
+  height:65px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 18px;
+  border-bottom:1px solid var(--border);
+  background:rgba(5,11,27,.85);
+  backdrop-filter:blur(15px);
+}
+
+body.light header{
+  background:rgba(255,255,255,.85);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:19px;
+  font-weight:bold;
+}
+
+.brand-icon{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#168cff,#6a3dff);
+  box-shadow:0 0 18px #168cff77;
+}
+
+.header-actions{
+  display:flex;
+  gap:9px;
+}
+
+.icon-btn{
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--text);
+  width:39px;
+  height:39px;
+  border-radius:12px;
+  font-size:19px;
+}
+
+main{
+  flex:1;
+  overflow-y:auto;
+  padding:20px 16px 25px;
+  scroll-behavior:smooth;
+}
+
+.hero{
+  text-align:center;
+  padding:35px 10px 25px;
+}
+
+.earth{
+  width:145px;
+  height:145px;
+  margin:0 auto 22px;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 35% 30%,#80d8ff,#1264bc 35%,#071b55 70%,#020817);
+  box-shadow:0 0 45px #168cff66,inset -18px -15px 35px #000b;
+  display:grid;
+  place-items:center;
+  font-size:65px;
+}
+
+.hero h1{
+  font-size:32px;
+  margin-bottom:12px;
+  background:linear-gradient(90deg,#55caff,#a18aff);
+  color:transparent;
+  background-clip:text;
+}
+
+.hero p{
+  color:var(--muted);
+  line-height:1.6;
+  font-size:14px;
+}
+
+.demo{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:15px auto 25px;
+}
+
+.demo button{
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--text);
+  border-radius:20px;
+  padding:10px 14px;
+  font-size:12px;
+}
+
+#chat{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  padding-bottom:15px;
+}
+
+.row{
+  display:flex;
+  gap:10px;
+  width:100%;
+  align-items:flex-start;
+}
+
+.row.user{
+  justify-content:flex-end;
+}
+
+.bubble{
+  background:linear-gradient(135deg,#155bdb,#4931c9);
+  color:white;
+  padding:13px 16px;
+  border-radius:18px 18px 4px 18px;
+  max-width:85%;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.row.ai .ai-body{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:14px 16px;
+  border-radius:4px 18px 18px 18px;
+  max-width:90%;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+
+.logo{
+  flex-shrink:0;
+  width:31px;
+  height:31px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#168cff,#7044ff);
+  display:grid;
+  place-items:center;
+  color:white;
+  font-weight:bold;
+}
+
+.ai-body p{
+  margin-bottom:10px;
+}
+
+.ai-body h2,.ai-body h3{
+  margin:14px 0 8px;
+}
+
+.ai-body ul{
+  padding-left:22px;
+  margin:10px 0;
+}
+
+.ai-body pre{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#020817;
+  padding:12px;
+  border-radius:10px;
+}
+
+.typing{
+  display:flex;
+  gap:5px;
+  padding:7px;
+}
+
+.typing i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#38aaff;
+  animation:blink .8s infinite alternate;
+}
+
+.typing i:nth-child(2){animation-delay:.2s}
+.typing i:nth-child(3){animation-delay:.4s}
+
+@keyframes blink{
+  to{opacity:.2;transform:translateY(-4px)}
+}
+
+.composer-area{
+  padding:10px 15px 15px;
+  border-top:1px solid var(--border);
+  background:var(--bg);
+}
+
+#status{
+  min-height:20px;
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:7px;
+}
+
+.composer{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:8px;
+}
+
+#prompt{
+  flex:1;
+  min-width:0;
+  border:0;
+  outline:0;
+  background:transparent;
+  color:var(--text);
+  font-size:15px;
+  padding:10px 5px;
+}
+
+#prompt::placeholder{
+  color:var(--muted);
+}
+
+.tool-btn{
+  width:39px;
+  height:39px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--text);
+  font-size:19px;
+  flex-shrink:0;
+}
+
+#sendBtn{
+  background:linear-gradient(135deg,#168cff,#5638e8);
+  color:white;
+}
+
+#sendBtn:disabled{
+  opacity:.5;
+}
+
+.footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
+  padding-top:10px;
+}
+
+#drawer{
+  position:fixed;
+  top:0;
+  left:-290px;
+  width:280px;
+  height:100%;
+  background:var(--panel);
+  z-index:20;
+  padding:20px;
+  transition:.25s;
+  border-right:1px solid var(--border);
+}
+
+#drawer.open{
+  left:0;
+}
+
+.drawer-title{
+  font-size:20px;
+  font-weight:bold;
+  margin:15px 0 25px;
+}
+
+.item{
+  display:block;
+  width:100%;
+  text-align:left;
+  padding:14px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--text);
+  margin-bottom:7px;
+  font-size:14px;
+}
+
+.item:hover,.item.active{
+  background:rgba(30,130,255,.16);
+}
+
+#overlay{
+  position:fixed;
+  inset:0;
+  background:#0009;
+  z-index:19;
+  display:none;
+}
+
+#overlay.show{
+  display:block;
+}
+
+#toast{
+  position:fixed;
+  bottom:100px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#173d72;
+  color:white;
+  padding:12px 18px;
+  border-radius:12px;
+  opacity:0;
+  pointer-events:none;
+  transition:.2s;
+  z-index:30;
+  font-size:13px;
+}
+
+#toast.show{
+  opacity:1;
+}
+
+.pdf-button{
+  display:block;
+  margin:12px 0 20px 42px;
+  padding:13px 20px;
+  border:1px solid #27c7ff;
+  border-radius:14px;
+  background:linear-gradient(135deg,#1456ff,#3a22e8);
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+}
+
+#fileInput{
+  display:none;
+}
+
+@media(min-width:700px){
+  main{
+    padding-left:45px;
+    padding-right:45px;
+  }
+
+  .hero{
+    padding-top:65px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<div id="overlay"></div>
+
+<div id="drawer">
+  <button class="icon-btn" id="closeBtn">✕</button>
+  <div class="drawer-title">OneWorld AI</div>
+
+  <button class="item active" data-page="home">🏠 Beranda</button>
+  <button class="item" data-page="history">🕘 Riwayat Chat</button>
+  <button class="item" data-page="explore">🌍 Eksplorasi</button>
+  <button class="item" data-page="features">✨ Fitur AI</button>
+  <button class="item" data-page="settings">⚙️ Pengaturan</button>
+  <button class="item" data-page="about">ℹ️ Tentang OneWorld AI</button>
+
+  <p style="color:var(--muted);font-size:11px;margin-top:30px">
+    OneWorld AI — AI for Everyone
+  </p>
+</div>
+
+<div class="app">
+
+<header>
+  <div class="brand">
+    <button class="icon-btn" id="menuBtn">☰</button>
+    <div class="brand-icon">🌐</div>
+    <span>OneWorld AI</span>
+  </div>
+
+  <div class="header-actions">
+    <button class="icon-btn" id="darkSwitch" aria-pressed="true">☀️</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="hero">
+    <div class="earth">🌍</div>
+    <h1>OneWorld AI</h1>
+    <p>
+      Satu kecerdasan buatan untuk semua orang di seluruh dunia.
+      <br>
+      Tanyakan apa saja dan mulai berkreasi.
+    </p>
+  </section>
+
+  <div class="demo">
+    <button onclick="quickAsk('Jelaskan tentang kecerdasan buatan.')">✨ Belajar AI</button>
+    <button onclick="quickAsk('Bantu saya membuat ide bisnis digital.')">💡 Ide Bisnis</button>
+    <button onclick="quickAsk('Buatkan dokumen PDF tentang bisnis digital.')">📄 Buat PDF</button>
+  </div>
+
+  <div id="chat"></div>
+
+</main>
+
+<div class="composer-area">
+
+  <div id="status"></div>
+
+  <div class="composer">
+
+    <button class="tool-btn" id="attachBtn" title="Lampiran">＋</button>
+
+    <input
+      type="text"
+      id="prompt"
+      placeholder="Tanyakan sesuatu kepada OneWorld..."
+      autocomplete="off"
+    >
+
+    <button class="tool-btn" id="micBtn" title="Mikrofon">🎙</button>
+
+    <button class="tool-btn" id="sendBtn" title="Kirim">➤</button>
+
+    <input type="file" id="fileInput">
+
+  </div>
+
+  <div class="footer">
+    OneWorld AI • AI for Everyone
+  </div>
+
+</div>
+
+</div>
+
+<script>
 const API_URL = "https://late-sea-9f2b.ramsonmanalu28.workers.dev/api/chat";
-const PDF_URL = API_URL.replace("/api/chat", "/api/pdf");
+const PDF_URL = API_URL.replace("/api/chat","/api/pdf");
 
 const $ = id => document.getElementById(id);
+
 const chat = $("chat");
 const promptInput = $("prompt");
 
 let chats = [];
-try {
+
+try{
   chats = JSON.parse(localStorage.getItem("oneworld_chats") || "[]");
-} catch(e) {}
+}catch(e){}
 
 let currentChat = [];
 let currentChatId = Date.now();
 const initialHTML = chat.innerHTML;
 
-/* ---------- Latar ---------- */
-function rnd(a,b){return a+Math.random()*(b-a)}
+/* ---------- Background ---------- */
+
+function rnd(a,b){
+  return a+Math.random()*(b-a);
+}
 
 function drawStars(){
-  const c=$("stars"),w=c.width=430,h=c.height=900,x=c.getContext("2d");
-  for(let i=0;i<150;i++){
-    x.fillStyle=`rgba(${180+rnd(0,75)|0},${200+rnd(0,55)|0},255,${rnd(.2,.9)})`;
+  const c=$("stars");
+  const w=c.width=window.innerWidth;
+  const h=c.height=window.innerHeight;
+  const x=c.getContext("2d");
+
+  for(let i=0;i<180;i++){
+    x.fillStyle=`rgba(180,210,255,${rnd(.2,.9)})`;
     x.beginPath();
     x.arc(rnd(0,w),rnd(0,h),rnd(.3,1.4),0,7);
     x.fill();
   }
 }
 
-function drawEarth(canvas){
-  const s=canvas.width=canvas.height=700;
-  const x=canvas.getContext("2d");
-  x.clearRect(0,0,s,s);
-
-  for(let i=0;i<26;i++){
-    x.strokeStyle=`rgba(${40+rnd(0,40)|0},${120+rnd(0,80)|0},255,${rnd(.08,.3)})`;
-    x.lineWidth=rnd(.6,2.2);
-    x.beginPath();
-
-    let px=rnd(0,s),py=rnd(0,s*.5);
-    x.moveTo(px,py);
-
-    for(let j=0;j<7;j++){
-      px+=rnd(-70,70);
-      py+=rnd(10,70);
-      x.lineTo(px,py);
-    }
-    x.stroke();
-  }
-
-  const clusters=[
-    [.28,.16,70],[.5,.1,55],[.7,.2,60],
-    [.16,.34,50],[.4,.3,45],[.62,.38,40],[.82,.1,35]
-  ];
-
-  clusters.forEach(([cx,cy,r])=>{
-    for(let i=0;i<160;i++){
-      const a=rnd(0,6.28);
-      const d=Math.abs(rnd(-1,1))*r*Math.random();
-      const px=cx*s+Math.cos(a)*d;
-      const py=cy*s+Math.sin(a)*d*.7;
-      const hot=Math.random()<.55;
-
-      x.fillStyle=hot
-        ?`rgba(255,${150+rnd(0,70)|0},${60+rnd(0,60)|0},${rnd(.5,1)})`
-        :`rgba(150,210,255,${rnd(.4,.9)})`;
-
-      x.shadowColor=hot?"#ff9a3c":"#6cc8ff";
-      x.shadowBlur=6;
-      x.beginPath();
-      x.arc(px,py,rnd(.6,1.9),0,7);
-      x.fill();
-    }
-  });
-
-  x.shadowBlur=0;
-}
-
 drawStars();
-drawEarth($("earthMain"));
-drawEarth($("earthFoot"));
 
-/* ---------- Teks ---------- */
+window.addEventListener("resize",drawStars);
+
+/* ---------- Text formatting ---------- */
+
 function esc(s){
   return String(s).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
   }[c]));
 }
 
@@ -107,24 +591,31 @@ function md(s){
 }
 
 function scrollDown(){
-  chat.scrollTop=chat.scrollHeight;
+  $("main").scrollTop=$("main").scrollHeight;
 }
 
 function leaveHome(){
   const h=$("hero");
   if(h)h.remove();
+
   document.querySelectorAll(".demo").forEach(d=>d.remove());
 }
+
+/* ---------- Chat UI ---------- */
 
 function addUser(text){
   leaveHome();
 
   const r=document.createElement("div");
   r.className="row user";
-  r.innerHTML='<div class="bubble"></div>';
-  r.firstChild.textContent=text;
 
+  const b=document.createElement("div");
+  b.className="bubble";
+  b.textContent=text;
+
+  r.appendChild(b);
   chat.appendChild(r);
+
   scrollDown();
 }
 
@@ -133,9 +624,17 @@ function addAI(text,animate){
 
   const r=document.createElement("div");
   r.className="row ai";
-  r.innerHTML='<svg class="logo"><use href="#logo"/></svg><div class="ai-body"></div>';
 
-  const body=r.querySelector(".ai-body");
+  const logo=document.createElement("div");
+  logo.className="logo";
+  logo.textContent="🌐";
+
+  const body=document.createElement("div");
+  body.className="ai-body";
+
+  r.appendChild(logo);
+  r.appendChild(body);
+
   chat.appendChild(r);
 
   if(!animate){
@@ -147,14 +646,19 @@ function addAI(text,animate){
   return new Promise(done=>{
     let i=0;
 
-    (function tick(){
-      i=Math.min(i+3,text.length);
+    function tick(){
+      i=Math.min(i+4,text.length);
       body.innerHTML=md(text.slice(0,i));
       scrollDown();
 
-      if(i<text.length)setTimeout(tick,12);
-      else done();
-    })();
+      if(i<text.length){
+        setTimeout(tick,12);
+      }else{
+        done();
+      }
+    }
+
+    tick();
   });
 }
 
@@ -164,14 +668,15 @@ function addTyping(){
   r.id="typing";
 
   r.innerHTML=
-    '<svg class="logo"><use href="#logo"/></svg>'+
+    '<div class="logo">🌐</div>'+
     '<div class="ai-body"><span class="typing"><i></i><i></i><i></i></span></div>';
 
   chat.appendChild(r);
   scrollDown();
 }
 
-/* ---------- Riwayat ---------- */
+/* ---------- History ---------- */
+
 function saveHistory(){
   if(!currentChat.length)return;
 
@@ -192,13 +697,17 @@ function saveHistory(){
   }catch(e){}
 }
 
-/* ---------- Deteksi permintaan PDF ---------- */
+/* ---------- PDF detection ---------- */
+
 function isPDFRequest(text){
-  return /\bpdf\b|buatkan dokumen|buat dokumen|jadikan dokumen|unduh dokumen|download dokumen/i.test(text);
+  return /\bpdf\b/i.test(text) ||
+    /(buat|buatkan|jadikan|ubah|unduh|download).*(dokumen|file)/i.test(text);
 }
 
 function getDocumentTitle(text){
-  const match=text.match(/(?:berjudul|judul)\s+(.+?)(?:\s+dengan\s+\d+\s+bab)?[.!?]*$/i);
+  const match=text.match(
+    /(?:berjudul|judul)\s+(.+?)(?:\s+dengan\s+\d+\s+bab)?[.!?]*$/i
+  );
 
   if(match && match[1]){
     return match[1].trim();
@@ -207,7 +716,8 @@ function getDocumentTitle(text){
   return "Dokumen OneWorld AI";
 }
 
-/* ---------- PDF Generator ---------- */
+/* ---------- PDF creation ---------- */
+
 async function createPDF(title,content){
 
   const response=await fetch(PDF_URL,{
@@ -241,24 +751,13 @@ async function createPDF(title,content){
   const url=URL.createObjectURL(blob);
 
   const button=document.createElement("button");
+  button.className="pdf-button";
   button.type="button";
   button.textContent="⬇️ Unduh PDF";
 
-  button.style.cssText=`
-    display:block;
-    margin:12px 0 20px 54px;
-    padding:13px 20px;
-    border:1px solid #27c7ff;
-    border-radius:14px;
-    background:linear-gradient(135deg,#1456ff,#3a22e8);
-    color:white;
-    font-size:16px;
-    font-weight:bold;
-    cursor:pointer;
-  `;
-
   button.onclick=()=>{
     const link=document.createElement("a");
+
     link.href=url;
     link.download=title.replace(/[\\/:*?"<>|]/g,"_")+".pdf";
 
@@ -271,13 +770,20 @@ async function createPDF(title,content){
   scrollDown();
 }
 
-/* ---------- Kirim pesan ---------- */
+/* ---------- Send message ---------- */
+
 async function sendMessage(){
 
   const text=promptInput.value.trim();
+
   if(!text)return;
 
+  if($("sendBtn").disabled)return;
+
+  const wantsPDF=isPDFRequest(text);
+
   promptInput.value="";
+
   addUser(text);
 
   currentChat.push({
@@ -287,23 +793,29 @@ async function sendMessage(){
 
   $("status").textContent="OneWorld sedang berpikir...";
   $("sendBtn").disabled=true;
+
   addTyping();
 
   try{
 
-    const wantsPDF=isPDFRequest(text);
+    let message=text;
 
-    const message=wantsPDF
-      ? "Buat dokumen lengkap berdasarkan permintaan berikut:\n"+
+    if(wantsPDF){
+
+      message=
+        "Buat dokumen lengkap berdasarkan permintaan berikut.\n\n"+
         text+
-        "\n\nInstruksi:\n"+
-        "- Buat isi dokumen secara lengkap dan terstruktur.\n"+
-        "- Sertakan judul dan bab sesuai permintaan.\n"+
-        "- Berikan penjelasan yang bermanfaat pada setiap bab.\n"+
-        "- Jangan meminta persetujuan.\n"+
-        "- Jangan hanya memberikan kerangka atau daftar isi.\n"+
-        "- Tampilkan isi dokumen saja."
-      : text;
+        "\n\n"+
+        "Instruksi wajib:\n"+
+        "1. Buat isi dokumen lengkap, bukan hanya kerangka.\n"+
+        "2. Sertakan judul dan bab sesuai permintaan.\n"+
+        "3. Berikan penjelasan yang bermanfaat pada setiap bab.\n"+
+        "4. Jangan mengatakan tidak bisa membuat PDF.\n"+
+        "5. Balas menggunakan format berikut:\n\n"+
+        "JUDUL: Nama dokumen\n"+
+        "ISI:\n"+
+        "Isi lengkap dokumen.";
+    }
 
     const res=await fetch(API_URL,{
       method:"POST",
@@ -318,7 +830,9 @@ async function sendMessage(){
     const data=await res.json();
 
     if(!res.ok){
-      throw new Error(data.error||data.message||"Permintaan gagal ("+res.status+")");
+      throw new Error(
+        data.error||data.message||"Permintaan gagal ("+res.status+")"
+      );
     }
 
     const reply=data.reply||data.response;
@@ -340,13 +854,36 @@ async function sendMessage(){
 
       $("status").textContent="OneWorld sedang membuat PDF...";
 
-      const title=getDocumentTitle(text);
+      let title=getDocumentTitle(text);
+      let content=reply;
 
-      await createPDF(title,reply);
+      const titleMatch=reply.match(/JUDUL\s*:\s*(.+)/i);
+      const bodyMatch=reply.match(/ISI\s*:\s*([\s\S]*)/i);
 
-      $("status").textContent="PDF berhasil dibuat!";
+      if(titleMatch){
+        title=titleMatch[1].trim();
+      }
+
+      if(bodyMatch){
+        content=bodyMatch[1].trim();
+      }
+
+      try{
+
+        await createPDF(title,content);
+
+        $("status").textContent="PDF berhasil dibuat! Tekan tombol Unduh PDF.";
+
+      }catch(pdfError){
+
+        $("status").textContent="PDF gagal dibuat: "+pdfError.message;
+
+      }
+
     }else{
+
       $("status").textContent="";
+
     }
 
   }catch(err){
@@ -370,16 +907,25 @@ async function sendMessage(){
 
     $("sendBtn").disabled=false;
     promptInput.focus();
+
   }
 }
 
 $("sendBtn").onclick=sendMessage;
 
 promptInput.addEventListener("keydown",e=>{
-  if(e.key==="Enter")sendMessage();
+  if(e.key==="Enter"){
+    sendMessage();
+  }
 });
 
+function quickAsk(text){
+  promptInput.value=text;
+  sendMessage();
+}
+
 /* ---------- Drawer ---------- */
+
 function openDrawer(){
   $("drawer").classList.add("open");
   $("overlay").classList.add("show");
@@ -394,12 +940,19 @@ $("menuBtn").onclick=openDrawer;
 $("closeBtn").onclick=closeDrawer;
 $("overlay").onclick=closeDrawer;
 
+/* ---------- Toast ---------- */
+
 function toast(t){
   const e=$("toast");
   e.textContent=t;
   e.classList.add("show");
-  setTimeout(()=>e.classList.remove("show"),2200);
+
+  setTimeout(()=>{
+    e.classList.remove("show");
+  },2200);
 }
+
+/* ---------- History display ---------- */
 
 function showHistory(){
 
@@ -417,14 +970,12 @@ function showHistory(){
 
     const b=document.createElement("button");
     b.className="bubble";
-
-    b.style.cssText=
-      "border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;width:100%;max-width:100%";
-
     b.textContent=(i+1)+". "+c.title;
 
     b.onclick=()=>{
+
       chat.innerHTML="";
+
       currentChat=c.items||[];
       currentChatId=c.id;
 
@@ -433,17 +984,25 @@ function showHistory(){
           ?addUser(m.text)
           :addAI(m.text,false)
       );
+
     };
 
     r.appendChild(b);
     chat.appendChild(r);
+
   });
 }
 
-document.querySelectorAll(".item").forEach(it=>
+/* ---------- Navigation ---------- */
+
+document.querySelectorAll(".item").forEach(it=>{
+
   it.addEventListener("click",()=>{
 
-    document.querySelectorAll(".item").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".item").forEach(x=>
+      x.classList.remove("active")
+    );
+
     it.classList.add("active");
 
     closeDrawer();
@@ -451,9 +1010,11 @@ document.querySelectorAll(".item").forEach(it=>
     const p=it.dataset.page;
 
     if(p==="home"){
+
       chat.innerHTML=initialHTML;
       currentChat=[];
       currentChatId=Date.now();
+
       return;
     }
 
@@ -470,45 +1031,65 @@ document.querySelectorAll(".item").forEach(it=>
     }[p];
 
     toast(label+": segera hadir");
-  })
-);
 
-/* ---------- Mode gelap ---------- */
+  });
+
+});
+
+/* ---------- Dark mode ---------- */
+
 $("darkSwitch").onclick=function(){
 
-  const off=this.classList.toggle("off");
+  const off=document.body.classList.toggle("light");
 
+  this.textContent=off?"🌙":"☀️";
   this.setAttribute("aria-pressed",String(!off));
 
-  document.body.classList.toggle("light",off);
 };
 
-/* ---------- Lampiran ---------- */
-$("attachBtn").onclick=()=>$("fileInput").click();
+/* ---------- Attachment ---------- */
+
+$("attachBtn").onclick=()=>{
+  $("fileInput").click();
+};
 
 $("fileInput").onchange=()=>{
+
   const f=$("fileInput").files[0];
 
   if(f){
-    promptInput.value+=(promptInput.value?" ":"")+"[Lampiran: "+f.name+"] ";
+
+    promptInput.value+=
+      (promptInput.value?" ":"")+
+      "[Lampiran: "+f.name+"] ";
+
   }
 
   promptInput.focus();
+
 };
 
-/* ---------- Mikrofon ---------- */
+/* ---------- Microphone ---------- */
+
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
 if(SR){
 
   const rec=new SR();
+
   rec.lang="id-ID";
   rec.interimResults=true;
 
-  rec.onstart=()=>$("micBtn").classList.add("on");
-  rec.onend=()=>$("micBtn").classList.remove("on");
+  rec.onstart=()=>{
+    $("micBtn").classList.add("on");
+  };
+
+  rec.onend=()=>{
+    $("micBtn").classList.remove("on");
+  };
 
   rec.onresult=e=>{
+
     let t="";
 
     for(let i=e.resultIndex;i<e.results.length;i++){
@@ -516,16 +1097,30 @@ if(SR){
     }
 
     promptInput.value=t;
+
   };
 
   $("micBtn").onclick=()=>{
+
     try{
       rec.start();
     }catch(e){
       rec.stop();
     }
+
   };
 
 }else{
-  $("micBtn").onclick=()=>toast("Fitur suara belum didukung browser ini");
+
+  $("micBtn").onclick=()=>{
+    toast("Fitur suara belum didukung browser ini");
+  };
+
 }
+
+</script>
+
+<div id="toast"></div>
+
+</body>
+</html>
