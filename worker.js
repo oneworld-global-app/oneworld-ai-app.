@@ -40,75 +40,122 @@ export default {
     }
 
     const pdfDoc = await PDFDocument.create();
-    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-    const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    const pdfDoc = await PDFDocument.create();
 
-    const margin = 50;
-    const fontSize = 11;
-    const lineHeight = 16;
-    const pageWidth = 595;
-    const pageHeight = 842;
-    const maxWidth = pageWidth - margin * 2;
+const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
-    let page = pdfDoc.addPage([pageWidth, pageHeight]);
-    let y = pageHeight - margin;
+// Bersihkan karakter yang tidak didukung font standar
+const cleanText = (text) => String(text || "")
+  .normalize("NFKD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/[“”]/g, '"')
+  .replace(/[‘’]/g, "'")
+  .replace(/[–—]/g, "-")
+  .replace(/[•●▪]/g, "-")
+  .replace(/[^\x20-\x7E\n\r\t]/g, "?");
 
-    page.drawText(title, {
-      x: margin,
-      y,
-      size: 18,
-      font: boldFont
-    });
+const cleanTitle = cleanText(title);
+const cleanContent = cleanText(content);
 
-    y -= 35;
+if (cleanContent.length > 180000) {
+  return json({
+    error: "Dokumen terlalu panjang. Silakan bagi menjadi beberapa bagian."
+  }, 413);
+}
 
-    for (const paragraph of content.split("\n")) {
-      const words = paragraph.split(/\s+/);
-      let line = "";
+const margin = 50;
+const fontSize = 11;
+const lineHeight = 16;
+const pageWidth = 595;
+const pageHeight = 842;
+const maxWidth = pageWidth - margin * 2;
 
-      for (const word of words) {
-        const testLine = line ? line + " " + word : word;
+let page = pdfDoc.addPage([pageWidth, pageHeight]);
+let y = pageHeight - margin;
 
-        if (font.widthOfTextAtSize(testLine, fontSize) > maxWidth) {
-          if (y < margin + lineHeight) {
-            page = pdfDoc.addPage([pageWidth, pageHeight]);
-            y = pageHeight - margin;
-          }
+const newPage = () => {
+  page = pdfDoc.addPage([pageWidth, pageHeight]);
+  y = pageHeight - margin;
+};
 
-          page.drawText(line, {
-            x: margin,
-            y,
-            size: fontSize,
-            font
-          });
+page.drawText(cleanTitle.slice(0, 150), {
+  x: margin,
+  y,
+  size: 18,
+  font: boldFont
+});
 
-          y -= lineHeight;
-          line = word;
-        } else {
-          line = testLine;
+y -= 35;
+
+for (const paragraph of cleanContent.split(/\r?\n/)) {
+  const words = paragraph.split(/\s+/);
+  let line = "";
+
+  for (let word of words) {
+    while (font.widthOfTextAtSize(word, fontSize) > maxWidth) {
+      let part = "";
+
+      for (const char of word) {
+        if (font.widthOfTextAtSize(part + char, fontSize) > maxWidth) {
+          break;
         }
+        part += char;
       }
 
-      if (line) {
-        if (y < margin + lineHeight) {
-          page = pdfDoc.addPage([pageWidth, pageHeight]);
-          y = pageHeight - margin;
-        }
+      if (!part) break;
 
+      if (y < margin + lineHeight) newPage();
+
+      page.drawText(part, {
+        x: margin,
+        y,
+        size: fontSize,
+        font
+      });
+
+      y -= lineHeight;
+      word = word.slice(part.length);
+    }
+
+    const testLine = line ? line + " " + word : word;
+
+    if (font.widthOfTextAtSize(testLine, fontSize) > maxWidth) {
+      if (y < margin + lineHeight) newPage();
+
+      if (line) {
         page.drawText(line, {
           x: margin,
           y,
           size: fontSize,
           font
         });
-
         y -= lineHeight;
       }
 
-      y -= 8;
+      line = word;
+    } else {
+      line = testLine;
     }
+  }
 
-    const pdfBytes = await pdfDoc.save();
+  if (line) {
+    if (y < margin + lineHeight) newPage();
+
+    page.drawText(line, {
+      x: margin,
+      y,
+      size: fontSize,
+      font
+    });
+
+    y -= lineHeight;
+  }
+
+  y -= 8;
+}
+
+const pdfBytes = await pdfDoc.save();
     const safeTitle = title.replace(/[^a-z0-9-_]/gi, "_").slice(0, 60);
 
     return new Response(pdfBytes, {
