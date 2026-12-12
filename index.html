@@ -1,500 +1,531 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#020617">
-<title>OneWorld AI</title>
-<style>
-:root{
-  --bg:#020617; --bg2:#04102e; --text:#f4f8ff; --muted:#a9bde6;
-  --blue:#1f6bff; --blue2:#2a3df0; --violet:#6a3df0; --cyan:#27c7ff;
-  --line:rgba(88,150,255,.35); --glass:rgba(6,16,50,.72);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{
-  font-family:"Inter","SF Pro Display",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background:#000;color:var(--text);overflow:hidden;
-  display:flex;justify-content:center;
-}
-body.light{--bg:#eaf2ff;--bg2:#d6e6ff;--text:#0b1a3c;--muted:#40588a;--glass:rgba(255,255,255,.75);--line:rgba(40,90,200,.3)}
-
-/* ===== Layar utama ===== */
-.app{
-  position:relative;width:100%;max-width:430px;height:100dvh;overflow:hidden;isolation:isolate;
-  display:flex;flex-direction:column;
-  background:radial-gradient(ellipse at 60% 30%,#06173f 0%,#030b25 45%,var(--bg) 80%);
-  padding-top:env(safe-area-inset-top,0px);
-}
-body.light .app{background:linear-gradient(#eaf2ff,#cfe0ff)}
-.stars{position:absolute;inset:0;z-index:-3;pointer-events:none;opacity:.75}
-.earth-main{
-  position:absolute;z-index:-2;pointer-events:none;
-  width:190%;aspect-ratio:1;left:-45%;top:150px;border-radius:50%;
-  background:
-    radial-gradient(circle at 50% 0%,rgba(90,190,255,.55) 0%,rgba(20,90,220,.35) 12%,rgba(6,30,100,.2) 30%,transparent 55%),
-    radial-gradient(circle at 50% 50%,#031030 0%,#02091f 70%);
-  box-shadow:
-    0 -2px 0 2px rgba(120,210,255,.95),
-    0 -6px 18px 4px rgba(40,150,255,.9),
-    0 -18px 60px 14px rgba(20,100,255,.65),
-    inset 0 14px 40px rgba(80,180,255,.6);
-  overflow:hidden;
-}
-.earth-main canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.95}
-.veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(2,6,23,.15) 0%,rgba(2,6,23,0) 40%,rgba(2,6,23,.55) 100%)}
-
-header{
-  flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
-  padding:14px 18px 8px;
-}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:52px;height:52px;flex-shrink:0;filter:drop-shadow(0 0 12px rgba(50,140,255,.8))}
-.logo.sm{width:44px;height:44px}
-.logo.xs{width:40px;height:40px}
-.brandtext{line-height:1.1}
-.syan{display:flex;align-items:center;gap:6px;font-size:11px;color:#c6d6f7;letter-spacing:.5px}
-.syan:before,.syan:after{content:"";height:1px;width:12px;background:rgba(190,210,255,.45)}
-.syan:after{display:none}
-.brandname{font-size:25px;font-weight:700;letter-spacing:-.3px;margin-top:2px}
-.brandname b,.hero h1 b,.dname b,.promo b{color:var(--cyan);background:linear-gradient(90deg,#27c7ff,#3a6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{font-size:13.5px;margin-top:1px;color:#e6efff}
-.menubtn{
-  width:56px;height:56px;border-radius:50%;border:1.5px solid rgba(120,170,255,.55);
-  background:rgba(8,20,60,.55);backdrop-filter:blur(8px);display:grid;place-items:center;cursor:pointer;color:#fff;
-  box-shadow:0 0 18px rgba(40,110,255,.25);
-}
-.menubtn svg{width:26px;height:26px}
-
-/* ===== Chat ===== */
-#chat{flex:1;min-height:0;overflow-y:auto;padding:0 18px 12px;scrollbar-width:none}
-#chat::-webkit-scrollbar{display:none}
-.hero{text-align:center;padding:62px 0 38px}
-.hero h1{margin:0;font-size:44px;font-weight:700;letter-spacing:-1px;line-height:1.05}
-.hero p{margin:14px 0 0;font-size:19px;color:#f1f6ff;display:flex;justify-content:center;align-items:center;gap:8px}
-.hero p svg{width:30px;height:30px}
-
-.row{display:flex;margin:14px 0;gap:12px;align-items:flex-start}
-.row.user{flex-direction:column;align-items:flex-end;gap:12px}
-.userline{display:flex;align-items:center;gap:12px;font-size:19px}
-.userline svg{width:38px;height:38px;color:#e9f0ff}
-.bubble{
-  background:linear-gradient(135deg,#1456ff,#2a2cf0);border-radius:24px;border-top-right-radius:24px;
-  padding:16px 24px;font-size:19px;line-height:1.35;box-shadow:0 8px 26px rgba(30,70,255,.45);
-  max-width:88%;overflow-wrap:anywhere;white-space:pre-wrap;
-}
-.row.ai .logo{width:46px;height:46px;margin-top:6px;margin-left:-4px}
-.ai-body{flex:1;min-width:0;font-size:18px;line-height:1.5;color:#f1f6ff;overflow-wrap:anywhere;padding-top:2px}
-.ai-body p{margin:0 0 10px}
-.ai-body h2,.ai-body h3{margin:6px 0 8px;font-size:22px}
-.ai-body ul{padding-left:20px;margin:6px 0 12px}
-.ai-body code{background:rgba(70,130,255,.22);padding:2px 6px;border-radius:6px;font-size:.9em}
-.ai-body pre{background:rgba(2,8,28,.8);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;white-space:pre-wrap}
-.ai-body strong{color:#fff}
-.greet h3{font-size:26px;margin:0 0 6px}
-.ai-body .features{list-style:none;padding:0;margin:14px 0 18px;display:grid;gap:12px}
-.features li{display:flex;align-items:center;gap:10px;font-size:17px;line-height:1.3}
-.features .e{width:40px;text-align:center;font-size:30px;flex-shrink:0}
-.closing{margin:0 0 16px}
-.tagline{border-top:1px solid rgba(150,180,255,.35);margin-top:14px;padding-top:14px;text-align:center;font-style:italic;font-size:17px;color:#dbe7ff;line-height:1.4}
-.typing{display:inline-flex;gap:5px;padding:8px 0}
-.typing i{width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:b 1s infinite}
-.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes b{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
-
-/* ===== Composer ===== */
-.composer-wrap{flex-shrink:0;padding:6px 14px calc(14px + env(safe-area-inset-bottom,0px))}
-.composer{display:flex;align-items:center;gap:8px}
-.field{
-  flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:68px;padding:0 18px 0 16px;border-radius:34px;
-  background:linear-gradient(135deg,rgba(14,28,90,.92),rgba(40,22,110,.9));
-  border:1.5px solid rgba(110,150,255,.55);box-shadow:0 0 24px rgba(60,90,255,.25);
-}
-.field input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:16px;font-family:inherit}
-.field input::placeholder{color:#8f9bff}
-.attach{background:none;border:0;color:#cfd9ff;padding:0;display:grid;cursor:pointer}
-.attach svg{width:32px;height:32px}
-.wave{display:flex;align-items:center;gap:4px;height:36px;cursor:pointer;background:none;border:0;padding:0}
-.wave i{width:6px;border-radius:3px;background:linear-gradient(#27c7ff,#3a5bff)}
-.wave i:nth-child(1){height:14px}.wave i:nth-child(2){height:34px}.wave i:nth-child(3){height:22px}
-.wave.on i{animation:w .7s ease-in-out infinite}
-.wave.on i:nth-child(2){animation-delay:.12s}.wave.on i:nth-child(3){animation-delay:.24s}
-@keyframes w{50%{transform:scaleY(.4)}}
-.send{
-  width:68px;height:68px;flex-shrink:0;border-radius:50%;border:1.5px solid rgba(110,150,255,.6);
-  background:linear-gradient(135deg,rgba(14,28,90,.95),rgba(40,22,110,.92));color:#fff;display:grid;place-items:center;cursor:pointer;
-  box-shadow:0 0 24px rgba(60,90,255,.3);
-}
-.send svg{width:34px;height:34px}
-.send:disabled{opacity:.5}
-.status{text-align:center;font-size:11px;color:#8fa6d6;margin-top:8px;min-height:14px}
-
-/* ===== Drawer ===== */
-.overlay{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
-.overlay.show{opacity:1;pointer-events:auto}
-.drawer{
-  position:absolute;z-index:30;top:0;right:0;height:100%;width:84%;max-width:380px;
-  background:radial-gradient(ellipse at 50% 15%,#071b4d 0%,#030c28 55%,#020617 100%);
-  border-left:2px solid #2a7bff;box-shadow:-6px 0 30px rgba(30,120,255,.55);
-  transform:translateX(105%);transition:transform .28s cubic-bezier(.3,.8,.3,1);
-  display:flex;flex-direction:column;overflow:hidden;
-  padding:calc(26px + env(safe-area-inset-top,0px)) 14px 0;
-}
-body.light .drawer{background:linear-gradient(#f3f8ff,#d8e6ff)}
-.drawer.open{transform:translateX(0)}
-.dhead{text-align:center;padding-bottom:16px;border-bottom:1px solid rgba(110,150,255,.3);position:relative}
-.dhead .syan{justify-content:center;font-size:14px}
-.dhead .syan:after{display:block}
-.dhead .logo{width:80px;height:80px;margin:4px auto 2px;display:block}
-.dname{font-size:34px;font-weight:700;letter-spacing:-.5px;line-height:1.1}
-.dsub{font-size:17px;margin-top:6px;color:#eaf1ff}
-.close{position:absolute;right:0;top:-4px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(60,100,200,.25);color:#cfe0ff;font-size:20px;cursor:pointer}
-nav{margin-top:12px}
-.item{
-  display:flex;align-items:center;gap:16px;height:52px;padding:0 14px;border-radius:16px;
-  font-size:19px;cursor:pointer;color:#eaf1ff;border-bottom:1px solid rgba(100,140,255,.22);
-}
-.item svg.i{width:32px;height:32px;flex-shrink:0}
-.item .chev{margin-left:auto;width:22px;height:22px}
-.item.active{background:linear-gradient(90deg,#1456ff,#3a22e8);border-bottom-color:transparent;font-weight:700;box-shadow:0 0 22px rgba(40,90,255,.5)}
-.item:last-child{border-bottom:0}
-.dark{display:flex;align-items:center;gap:16px;height:56px;padding:0 14px;margin-top:6px;border-top:1px solid rgba(100,140,255,.3);font-size:18px}
-.dark svg{width:34px;height:34px}
-.switch{margin-left:auto;width:78px;height:40px;border-radius:20px;background:#1458ff;position:relative;cursor:pointer;border:0;transition:background .2s}
-.switch:after{content:"";position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:#fff;transition:all .2s}
-.switch.off{background:#51607f}.switch.off:after{right:auto;left:4px}
-.promo{
-  margin-top:10px;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;
-  background:linear-gradient(135deg,rgba(14,40,120,.8),rgba(60,30,170,.7));border:1.5px solid rgba(100,150,255,.55);
-  box-shadow:0 0 24px rgba(50,90,255,.3);
-}
-.promo .logo{width:56px;height:56px}
-.promo div{font-size:14px;line-height:1.35}
-.promo b{font-size:22px;display:block;margin-bottom:2px}
-.dfoot{margin-top:auto;position:relative;min-height:120px;flex:1;margin-left:-14px;margin-right:-14px;overflow:hidden}
-.earth-foot{
-  position:absolute;left:-30%;width:160%;aspect-ratio:1;top:36px;border-radius:50%;overflow:hidden;
-  background:radial-gradient(circle at 50% 0,rgba(70,170,255,.5),rgba(6,30,100,.3) 25%,transparent 50%),#020a22;
-  box-shadow:0 -2px 0 2px rgba(120,210,255,.9),0 -8px 24px 4px rgba(40,150,255,.8),0 -20px 60px 12px rgba(20,100,255,.55),inset 0 12px 34px rgba(80,180,255,.55);
-}
-.earth-foot canvas{position:absolute;inset:0;width:100%;height:100%}
-.copy{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));text-align:center;font-size:15px;z-index:2;color:#fff;text-shadow:0 1px 8px #000}
-.copy .l{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px;font-size:15px}
-.copy .l:before,.copy .l:after{content:"";height:2px;width:54px;background:#1f6bff;box-shadow:0 0 8px #1f6bff}
-
-.toast{position:absolute;left:50%;bottom:120px;transform:translate(-50%,20px);opacity:0;z-index:40;background:rgba(10,24,70,.95);border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-size:14px;transition:all .25s;pointer-events:none;text-align:center;max-width:80%}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-
-@media(max-width:360px){.hero h1{font-size:36px}.bubble,.userline,.ai-body,.features li{font-size:16px}.brandname{font-size:21px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-
-<!-- Simbol SVG yang dipakai berulang -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <radialGradient id="gSphere" cx="35%" cy="28%" r="80%">
-      <stop offset="0" stop-color="#7fe8ff"/><stop offset=".35" stop-color="#1f8bff"/>
-      <stop offset=".75" stop-color="#2b2fd8"/><stop offset="1" stop-color="#6a2fd6"/>
-    </radialGradient>
-    <linearGradient id="gArrow" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#bff3ff"/><stop offset="1" stop-color="#3aa0ff"/>
-    </linearGradient>
-    <symbol id="logo" viewBox="0 0 100 100">
-      <circle cx="50" cy="50" r="47" fill="url(#gSphere)" stroke="#8fd8ff" stroke-width="2"/>
-      <ellipse cx="50" cy="50" rx="47" ry="47" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1"/>
-      <g fill="none" stroke="url(#gArrow)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M24 46 C26 28 44 18 62 26"/>
-        <path d="M76 54 C74 72 56 82 38 74"/>
-      </g>
-      <path d="M58 14 L74 28 L54 36 Z" fill="#d9f7ff"/>
-      <path d="M42 86 L26 72 L46 64 Z" fill="#d9f7ff"/>
-    </symbol>
-    <symbol id="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  </defs>
-</svg>
-
-<div class="app" id="app">
-  <canvas class="stars" id="stars"></canvas>
-  <div class="earth-main"><canvas id="earthMain"></canvas></div>
-  <div class="veil"></div>
-
-  <header>
-    <div class="brand">
-      <svg class="logo"><use href="#logo"/></svg>
-      <div class="brandtext">
-        <div class="syan">SYAN</div>
-        <div class="brandname">OneWorld <b>AI</b></div>
-        <div class="sub">Connect • Explore • Grow</div>
-      </div>
-    </div>
-    <button class="menubtn" id="menuBtn" aria-label="Buka menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
-  </header>
-
-  <section id="chat" aria-live="polite">
-    <div class="hero" id="hero">
-      <h1>OneWorld <b>AI</b></h1>
-      <p>AI untuk semua, di seluruh dunia
-        <svg viewBox="0 0 24 24"><defs><linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#58e0ff"/><stop offset="1" stop-color="#1f8bff"/></linearGradient></defs><path fill="url(#gh)" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2.1 0 3.4 1.1 4.2 2.3L12 10l1.8-2.7C14.6 6.1 15.9 5 18 5c3.4 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z"/></svg>
-      </p>
-    </div>
-
-    <div class="demo">
-      <div class="row user">
-        <div class="userline">Halo OneWorld!
-          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.5 21c0-4.6 3.8-7.5 8.5-7.5s8.5 2.9 8.5 7.5z"/></svg>
-        </div>
-        <div class="bubble">Halo, OneWorld!</div>
-      </div>
-    </div>
-
-    <div class="row ai">
-      <svg class="logo"><use href="#logo"/></svg>
-      <div class="ai-body greet">
-        <h3>Halo! 👋</h3>
-        <div>Senang sekali bisa menyapa kamu di OneWorld AI.<br>Di sini, kamu bisa:</div>
-        <ul class="features">
-          <li><span class="e">✨</span>Mendapatkan informasi dari seluruh dunia</li>
-          <li><span class="e">🚀</span>Belajar hal baru dengan AI</li>
-          <li><span class="e">💡</span>Mengembangkan ide dan kreativitas</li>
-          <li><span class="e">🌍</span>Dan masih banyak lagi...</li>
-        </ul>
-        <p class="closing">Aku selalu siap membantu kamu.<br>Jadi, ada yang ingin kamu tanyakan hari ini? 😊</p>
-        <div class="tagline">— OneWorld AI • Bersama untuk<br>Dunia yang Lebih Baik —</div>
-      </div>
-    </div>
-  </section>
-
-  <div class="composer-wrap">
-    <div class="composer">
-      <div class="field">
-        <button class="attach" id="attachBtn" aria-label="Lampirkan file">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg>
-        </button>
-        <input id="prompt" type="text" placeholder="Ketik pesan kamu di sini..." autocomplete="off" enterkeyhint="send">
-        <button class="wave" id="micBtn" aria-label="Mikrofon"><i></i><i></i><i></i></button>
-      </div>
-      <button class="send" id="sendBtn" aria-label="Kirim">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 3L3 10.5l7 3 3 7z"/><path d="M10 13.5L21 3"/></svg>
-      </button>
-    </div>
-    <div class="status" id="status"></div>
-  </div>
-
-  <div class="overlay" id="overlay"></div>
-
-  <aside class="drawer" id="drawer" aria-label="Menu">
-    <div class="dhead">
-      <button class="close" id="closeBtn" aria-label="Tutup menu">×</button>
-      <div class="syan">SYAN</div>
-      <svg class="logo"><use href="#logo"/></svg>
-      <div class="dname">OneWorld <b>AI</b></div>
-      <div class="dsub">Connect • Explore • Grow</div>
-    </div>
-
-    <nav>
-      <div class="item active" data-page="home">
-        <svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l9.4 8.2-1.3 1.5-1.4-1.2V21h-5.3v-6h-4.8v6H5.3v-9.7l-1.4 1.2L2.6 11z"/></svg>
-        Beranda<svg class="chev"><use href="#chev"/></svg>
-      </div>
-      <div class="item" data-page="history">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.8 2.4"/></svg>
-        Riwayat<svg class="chev"><use href="#chev"/></svg>
-      </div>
-      <div class="item" data-page="explore">
-        <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M16.5 7.5l-2.6 6.4-6.4 2.6 2.6-6.4z" fill="#030c28"/></svg>
-        Eksplorasi<svg class="chev"><use href="#chev"/></svg>
-      </div>
-      <div class="item" data-page="features">
-        <svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.4 5.8 21l1.6-7L2 9.3l7.1-.7z"/></svg>
-        Fitur AI<svg class="chev"><use href="#chev"/></svg>
-      </div>
-      <div class="item" data-page="settings">
-        <svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 2h3.4l.6 2.8 1.8.8 2.4-1.5 2.4 2.4-1.5 2.4.8 1.8 2.8.6v3.4l-2.8.6-.8 1.8 1.5 2.4-2.4 2.4-2.4-1.5-1.8.8-.6 2.8h-3.4l-.6-2.8-1.8-.8-2.4 1.5-2.4-2.4 1.5-2.4-.8-1.8L2 13.7v-3.4l2.8-.6.8-1.8-1.5-2.4 2.4-2.4 2.4 1.5 1.8-.8zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" fill-rule="evenodd"/></svg>
-        Pengaturan<svg class="chev"><use href="#chev"/></svg>
-      </div>
-      <div class="item" data-page="about">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.4v.2"/></svg>
-        Tentang<svg class="chev"><use href="#chev"/></svg>
-      </div>
-    </nav>
-
-    <div class="dark">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
-      Mode Gelap
-      <button class="switch" id="darkSwitch" aria-label="Mode gelap" aria-pressed="true"></button>
-    </div>
-
-    <div class="promo">
-      <svg class="logo"><use href="#logo"/></svg>
-      <div><b>OneWorld <span style="color:#27c7ff">AI</span></b>Bersama untuk<br>Dunia yang Lebih Baik</div>
-    </div>
-
-    <div class="dfoot">
-      <div class="earth-foot"><canvas id="earthFoot"></canvas></div>
-      <div class="copy">© 2026 OneWorld AI<div class="l">Connect • Explore • Grow</div></div>
-    </div>
-  </aside>
-
-  <div class="toast" id="toast"></div>
-  <input type="file" id="fileInput" hidden>
-</div>
-
-<script>
 const API_URL = "https://late-sea-9f2b.ramsonmanalu28.workers.dev/api/chat";
+const PDF_URL = API_URL.replace("/api/chat", "/api/pdf");
+
 const $ = id => document.getElementById(id);
-const chat = $("chat"), promptInput = $("prompt");
+const chat = $("chat");
+const promptInput = $("prompt");
+
 let chats = [];
-try { chats = JSON.parse(localStorage.getItem("oneworld_chats") || "[]"); } catch(e){}
+try {
+  chats = JSON.parse(localStorage.getItem("oneworld_chats") || "[]");
+} catch(e) {}
+
 let currentChat = [];
+let currentChatId = Date.now();
 const initialHTML = chat.innerHTML;
 
-/* ---------- Latar: bintang & bumi ---------- */
+/* ---------- Latar ---------- */
 function rnd(a,b){return a+Math.random()*(b-a)}
+
 function drawStars(){
   const c=$("stars"),w=c.width=430,h=c.height=900,x=c.getContext("2d");
-  for(let i=0;i<150;i++){x.fillStyle=`rgba(${180+rnd(0,75)|0},${200+rnd(0,55)|0},255,${rnd(.2,.9)})`;
-    x.beginPath();x.arc(rnd(0,w),rnd(0,h),rnd(.3,1.4),0,7);x.fill();}
-}
-function drawEarth(canvas,seed){
-  const s=canvas.width=canvas.height=700,x=canvas.getContext("2d");
-  x.clearRect(0,0,s,s);
-  // jaringan cahaya biru
-  for(let i=0;i<26;i++){
-    x.strokeStyle=`rgba(${40+rnd(0,40)|0},${120+rnd(0,80)|0},255,${rnd(.08,.3)})`;x.lineWidth=rnd(.6,2.2);
-    x.beginPath();let px=rnd(0,s),py=rnd(0,s*.5);x.moveTo(px,py);
-    for(let j=0;j<7;j++){px+=rnd(-70,70);py+=rnd(10,70);x.lineTo(px,py);}x.stroke();
+  for(let i=0;i<150;i++){
+    x.fillStyle=`rgba(${180+rnd(0,75)|0},${200+rnd(0,55)|0},255,${rnd(.2,.9)})`;
+    x.beginPath();
+    x.arc(rnd(0,w),rnd(0,h),rnd(.3,1.4),0,7);
+    x.fill();
   }
-  // gugusan lampu kota
-  const clusters=[[.28,.16,70],[.5,.1,55],[.7,.2,60],[.16,.34,50],[.4,.3,45],[.62,.38,40],[.82,.1,35]];
+}
+
+function drawEarth(canvas){
+  const s=canvas.width=canvas.height=700;
+  const x=canvas.getContext("2d");
+  x.clearRect(0,0,s,s);
+
+  for(let i=0;i<26;i++){
+    x.strokeStyle=`rgba(${40+rnd(0,40)|0},${120+rnd(0,80)|0},255,${rnd(.08,.3)})`;
+    x.lineWidth=rnd(.6,2.2);
+    x.beginPath();
+
+    let px=rnd(0,s),py=rnd(0,s*.5);
+    x.moveTo(px,py);
+
+    for(let j=0;j<7;j++){
+      px+=rnd(-70,70);
+      py+=rnd(10,70);
+      x.lineTo(px,py);
+    }
+    x.stroke();
+  }
+
+  const clusters=[
+    [.28,.16,70],[.5,.1,55],[.7,.2,60],
+    [.16,.34,50],[.4,.3,45],[.62,.38,40],[.82,.1,35]
+  ];
+
   clusters.forEach(([cx,cy,r])=>{
     for(let i=0;i<160;i++){
-      const a=rnd(0,6.28),d=Math.abs(rnd(-1,1))*r*Math.random();
-      const px=cx*s+Math.cos(a)*d,py=cy*s+Math.sin(a)*d*.7,hot=Math.random()<.55;
-      x.fillStyle=hot?`rgba(255,${150+rnd(0,70)|0},${60+rnd(0,60)|0},${rnd(.5,1)})`:`rgba(150,210,255,${rnd(.4,.9)})`;
-      x.shadowColor=hot?"#ff9a3c":"#6cc8ff";x.shadowBlur=6;
-      x.beginPath();x.arc(px,py,rnd(.6,1.9),0,7);x.fill();
+      const a=rnd(0,6.28);
+      const d=Math.abs(rnd(-1,1))*r*Math.random();
+      const px=cx*s+Math.cos(a)*d;
+      const py=cy*s+Math.sin(a)*d*.7;
+      const hot=Math.random()<.55;
+
+      x.fillStyle=hot
+        ?`rgba(255,${150+rnd(0,70)|0},${60+rnd(0,60)|0},${rnd(.5,1)})`
+        :`rgba(150,210,255,${rnd(.4,.9)})`;
+
+      x.shadowColor=hot?"#ff9a3c":"#6cc8ff";
+      x.shadowBlur=6;
+      x.beginPath();
+      x.arc(px,py,rnd(.6,1.9),0,7);
+      x.fill();
     }
   });
+
   x.shadowBlur=0;
 }
-drawStars();drawEarth($("earthMain"));drawEarth($("earthFoot"));
 
-/* ---------- Teks & markdown ---------- */
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+drawStars();
+drawEarth($("earthMain"));
+drawEarth($("earthFoot"));
+
+/* ---------- Teks ---------- */
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
 function md(s){
   let t=esc(s);
-  t=t.replace(/```([\s\S]*?)```/g,"<pre><code>$1</code></pre>").replace(/`([^`]+)`/g,"<code>$1</code>");
-  t=t.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>");
-  t=t.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\*(.*?)\*/g,"<em>$1</em>");
-  t=t.replace(/^\s*[-•] (.*)$/gm,"<li>$1</li>").replace(/(<li>.*<\/li>\n?)+/g,m=>"<ul>"+m+"</ul>");
-  return t.split(/\n{2,}/).map(p=>/^<(h[23]|ul|pre)/.test(p)?p:"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("");
+
+  t=t.replace(/```([\s\S]*?)```/g,"<pre><code>$1</code></pre>");
+  t=t.replace(/`([^`]+)`/g,"<code>$1</code>");
+  t=t.replace(/^### (.*)$/gm,"<h3>$1</h3>");
+  t=t.replace(/^## (.*)$/gm,"<h2>$1</h2>");
+  t=t.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
+  t=t.replace(/\*(.*?)\*/g,"<em>$1</em>");
+  t=t.replace(/^\s*[-•] (.*)$/gm,"<li>$1</li>");
+  t=t.replace(/(<li>.*<\/li>\n?)+/g,m=>"<ul>"+m+"</ul>");
+
+  return t.split(/\n{2,}/).map(p=>
+    /^<(h[23]|ul|pre)/.test(p)
+      ?p
+      :"<p>"+p.replace(/\n/g,"<br>")+"</p>"
+  ).join("");
 }
-function scrollDown(){chat.scrollTop=chat.scrollHeight}
+
+function scrollDown(){
+  chat.scrollTop=chat.scrollHeight;
+}
+
 function leaveHome(){
-  const h=$("hero");if(h)h.remove();
+  const h=$("hero");
+  if(h)h.remove();
   document.querySelectorAll(".demo").forEach(d=>d.remove());
 }
+
 function addUser(text){
   leaveHome();
-  const r=document.createElement("div");r.className="row user";
-  r.innerHTML='<div class="bubble"></div>';r.firstChild.textContent=text;
-  chat.appendChild(r);scrollDown();
+
+  const r=document.createElement("div");
+  r.className="row user";
+  r.innerHTML='<div class="bubble"></div>';
+  r.firstChild.textContent=text;
+
+  chat.appendChild(r);
+  scrollDown();
 }
+
 function addAI(text,animate){
   leaveHome();
-  const r=document.createElement("div");r.className="row ai";
+
+  const r=document.createElement("div");
+  r.className="row ai";
   r.innerHTML='<svg class="logo"><use href="#logo"/></svg><div class="ai-body"></div>';
-  const body=r.querySelector(".ai-body");chat.appendChild(r);
-  if(!animate){body.innerHTML=md(text);scrollDown();return Promise.resolve();}
-  return new Promise(done=>{let i=0;(function tick(){
-    i=Math.min(i+3,text.length);body.innerHTML=md(text.slice(0,i));scrollDown();
-    i<text.length?setTimeout(tick,12):done();})();});
+
+  const body=r.querySelector(".ai-body");
+  chat.appendChild(r);
+
+  if(!animate){
+    body.innerHTML=md(text);
+    scrollDown();
+    return Promise.resolve();
+  }
+
+  return new Promise(done=>{
+    let i=0;
+
+    (function tick(){
+      i=Math.min(i+3,text.length);
+      body.innerHTML=md(text.slice(0,i));
+      scrollDown();
+
+      if(i<text.length)setTimeout(tick,12);
+      else done();
+    })();
+  });
 }
+
 function addTyping(){
-  const r=document.createElement("div");r.className="row ai";r.id="typing";
-  r.innerHTML='<svg class="logo"><use href="#logo"/></svg><div class="ai-body"><span class="typing"><i></i><i></i><i></i></span></div>';
-  chat.appendChild(r);scrollDown();
+  const r=document.createElement("div");
+  r.className="row ai";
+  r.id="typing";
+
+  r.innerHTML=
+    '<svg class="logo"><use href="#logo"/></svg>'+
+    '<div class="ai-body"><span class="typing"><i></i><i></i><i></i></span></div>';
+
+  chat.appendChild(r);
+  scrollDown();
 }
+
+/* ---------- Riwayat ---------- */
 function saveHistory(){
   if(!currentChat.length)return;
+
   const first=currentChat.find(m=>m.role==="user");
+
   chats=chats.filter(c=>c.id!==currentChatId);
-  chats.unshift({id:currentChatId,title:(first?first.text:"Percakapan baru").slice(0,38),items:currentChat});
+
+  chats.unshift({
+    id:currentChatId,
+    title:(first?first.text:"Percakapan baru").slice(0,38),
+    items:currentChat
+  });
+
   chats=chats.slice(0,30);
-  try{localStorage.setItem("oneworld_chats",JSON.stringify(chats))}catch(e){}
+
+  try{
+    localStorage.setItem("oneworld_chats",JSON.stringify(chats));
+  }catch(e){}
 }
-let currentChatId=Date.now();
+
+/* ---------- Deteksi permintaan PDF ---------- */
+function isPDFRequest(text){
+  return /\bpdf\b|buatkan dokumen|buat dokumen|jadikan dokumen|unduh dokumen|download dokumen/i.test(text);
+}
+
+function getDocumentTitle(text){
+  const match=text.match(/(?:berjudul|judul)\s+(.+?)(?:\s+dengan\s+\d+\s+bab)?[.!?]*$/i);
+
+  if(match && match[1]){
+    return match[1].trim();
+  }
+
+  return "Dokumen OneWorld AI";
+}
+
+/* ---------- PDF Generator ---------- */
+async function createPDF(title,content){
+
+  const response=await fetch(PDF_URL,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+      title:title,
+      content:content
+    })
+  });
+
+  if(!response.ok){
+    let errorMessage="Gagal membuat PDF.";
+
+    try{
+      const error=await response.json();
+      errorMessage=error.error||errorMessage;
+    }catch(e){}
+
+    throw new Error(errorMessage);
+  }
+
+  const blob=await response.blob();
+
+  if(blob.size===0){
+    throw new Error("File PDF kosong.");
+  }
+
+  const url=URL.createObjectURL(blob);
+
+  const button=document.createElement("button");
+  button.type="button";
+  button.textContent="⬇️ Unduh PDF";
+
+  button.style.cssText=`
+    display:block;
+    margin:12px 0 20px 54px;
+    padding:13px 20px;
+    border:1px solid #27c7ff;
+    border-radius:14px;
+    background:linear-gradient(135deg,#1456ff,#3a22e8);
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+  `;
+
+  button.onclick=()=>{
+    const link=document.createElement("a");
+    link.href=url;
+    link.download=title.replace(/[\\/:*?"<>|]/g,"_")+".pdf";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  chat.appendChild(button);
+  scrollDown();
+}
 
 /* ---------- Kirim pesan ---------- */
 async function sendMessage(){
-  const text=promptInput.value.trim();if(!text)return;
-  promptInput.value="";addUser(text);currentChat.push({role:"user",text});
-  $("status").textContent="OneWorld sedang berpikir...";$("sendBtn").disabled=true;addTyping();
-  try{
-    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})});
-    const data=await res.json();
-    if(!res.ok)throw new Error(data.error||data.message||"Permintaan gagal ("+res.status+")");
-    const reply=data.reply||data.response||"Maaf, belum ada jawaban yang diterima.";
-    $("typing")?.remove();currentChat.push({role:"ai",text:reply});await addAI(reply,true);
-    $("status").textContent="";
-  }catch(err){
-    $("typing")?.remove();
-    const msg="Koneksi gagal: "+err.message;
-    currentChat.push({role:"ai",text:msg});await addAI(msg,false);
-    $("status").textContent="Periksa koneksi internet lalu coba lagi";
-  }finally{saveHistory();$("sendBtn").disabled=false;promptInput.focus();}
-}
-$("sendBtn").onclick=sendMessage;
-promptInput.addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage()});
 
-/* ---------- Drawer & menu ---------- */
-function openDrawer(){$("drawer").classList.add("open");$("overlay").classList.add("show")}
-function closeDrawer(){$("drawer").classList.remove("open");$("overlay").classList.remove("show")}
-$("menuBtn").onclick=openDrawer;$("closeBtn").onclick=closeDrawer;$("overlay").onclick=closeDrawer;
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2200)}
+  const text=promptInput.value.trim();
+  if(!text)return;
+
+  promptInput.value="";
+  addUser(text);
+
+  currentChat.push({
+    role:"user",
+    text:text
+  });
+
+  $("status").textContent="OneWorld sedang berpikir...";
+  $("sendBtn").disabled=true;
+  addTyping();
+
+  try{
+
+    const wantsPDF=isPDFRequest(text);
+
+    const message=wantsPDF
+      ? "Buat dokumen lengkap berdasarkan permintaan berikut:\n"+
+        text+
+        "\n\nInstruksi:\n"+
+        "- Buat isi dokumen secara lengkap dan terstruktur.\n"+
+        "- Sertakan judul dan bab sesuai permintaan.\n"+
+        "- Berikan penjelasan yang bermanfaat pada setiap bab.\n"+
+        "- Jangan meminta persetujuan.\n"+
+        "- Jangan hanya memberikan kerangka atau daftar isi.\n"+
+        "- Tampilkan isi dokumen saja."
+      : text;
+
+    const res=await fetch(API_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        message:message
+      })
+    });
+
+    const data=await res.json();
+
+    if(!res.ok){
+      throw new Error(data.error||data.message||"Permintaan gagal ("+res.status+")");
+    }
+
+    const reply=data.reply||data.response;
+
+    if(!reply){
+      throw new Error("AI tidak memberikan jawaban.");
+    }
+
+    $("typing")?.remove();
+
+    currentChat.push({
+      role:"ai",
+      text:reply
+    });
+
+    await addAI(reply,true);
+
+    if(wantsPDF){
+
+      $("status").textContent="OneWorld sedang membuat PDF...";
+
+      const title=getDocumentTitle(text);
+
+      await createPDF(title,reply);
+
+      $("status").textContent="PDF berhasil dibuat!";
+    }else{
+      $("status").textContent="";
+    }
+
+  }catch(err){
+
+    $("typing")?.remove();
+
+    const msg="Terjadi kesalahan: "+err.message;
+
+    currentChat.push({
+      role:"ai",
+      text:msg
+    });
+
+    await addAI(msg,false);
+
+    $("status").textContent="Silakan coba lagi.";
+
+  }finally{
+
+    saveHistory();
+
+    $("sendBtn").disabled=false;
+    promptInput.focus();
+  }
+}
+
+$("sendBtn").onclick=sendMessage;
+
+promptInput.addEventListener("keydown",e=>{
+  if(e.key==="Enter")sendMessage();
+});
+
+/* ---------- Drawer ---------- */
+function openDrawer(){
+  $("drawer").classList.add("open");
+  $("overlay").classList.add("show");
+}
+
+function closeDrawer(){
+  $("drawer").classList.remove("open");
+  $("overlay").classList.remove("show");
+}
+
+$("menuBtn").onclick=openDrawer;
+$("closeBtn").onclick=closeDrawer;
+$("overlay").onclick=closeDrawer;
+
+function toast(t){
+  const e=$("toast");
+  e.textContent=t;
+  e.classList.add("show");
+  setTimeout(()=>e.classList.remove("show"),2200);
+}
+
 function showHistory(){
+
   chat.innerHTML="";
-  if(!chats.length){addAI("Belum ada riwayat percakapan.",false);return}
+
+  if(!chats.length){
+    addAI("Belum ada riwayat percakapan.",false);
+    return;
+  }
+
   chats.forEach((c,i)=>{
-    const r=document.createElement("div");r.className="row user";
-    const b=document.createElement("button");b.className="bubble";b.style.cssText="border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;width:100%;max-width:100%";
+
+    const r=document.createElement("div");
+    r.className="row user";
+
+    const b=document.createElement("button");
+    b.className="bubble";
+
+    b.style.cssText=
+      "border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;width:100%;max-width:100%";
+
     b.textContent=(i+1)+". "+c.title;
-    b.onclick=()=>{chat.innerHTML="";currentChat=c.items||[];currentChatId=c.id;
-      currentChat.forEach(m=>m.role==="user"?addUser(m.text):addAI(m.text,false));};
-    r.appendChild(b);chat.appendChild(r);
+
+    b.onclick=()=>{
+      chat.innerHTML="";
+      currentChat=c.items||[];
+      currentChatId=c.id;
+
+      currentChat.forEach(m=>
+        m.role==="user"
+          ?addUser(m.text)
+          :addAI(m.text,false)
+      );
+    };
+
+    r.appendChild(b);
+    chat.appendChild(r);
   });
 }
-document.querySelectorAll(".item").forEach(it=>it.addEventListener("click",()=>{
-  document.querySelectorAll(".item").forEach(x=>x.classList.remove("active"));it.classList.add("active");closeDrawer();
-  const p=it.dataset.page;
-  if(p==="home"){chat.innerHTML=initialHTML;currentChat=[];currentChatId=Date.now();return}
-  if(p==="history"){showHistory();return}
-  const label={explore:"Eksplorasi",features:"Fitur AI",settings:"Pengaturan",about:"Tentang OneWorld AI"}[p];
-  toast(label+": segera hadir");
-}));
+
+document.querySelectorAll(".item").forEach(it=>
+  it.addEventListener("click",()=>{
+
+    document.querySelectorAll(".item").forEach(x=>x.classList.remove("active"));
+    it.classList.add("active");
+
+    closeDrawer();
+
+    const p=it.dataset.page;
+
+    if(p==="home"){
+      chat.innerHTML=initialHTML;
+      currentChat=[];
+      currentChatId=Date.now();
+      return;
+    }
+
+    if(p==="history"){
+      showHistory();
+      return;
+    }
+
+    const label={
+      explore:"Eksplorasi",
+      features:"Fitur AI",
+      settings:"Pengaturan",
+      about:"Tentang OneWorld AI"
+    }[p];
+
+    toast(label+": segera hadir");
+  })
+);
 
 /* ---------- Mode gelap ---------- */
 $("darkSwitch").onclick=function(){
-  const off=this.classList.toggle("off");this.setAttribute("aria-pressed",String(!off));
+
+  const off=this.classList.toggle("off");
+
+  this.setAttribute("aria-pressed",String(!off));
+
   document.body.classList.toggle("light",off);
 };
 
-/* ---------- Lampiran & mikrofon ---------- */
+/* ---------- Lampiran ---------- */
 $("attachBtn").onclick=()=>$("fileInput").click();
-$("fileInput").onchange=()=>{const f=$("fileInput").files[0];
-  if(f)promptInput.value+=(promptInput.value?" ":"")+"[Lampiran: "+f.name+"] ";promptInput.focus()};
+
+$("fileInput").onchange=()=>{
+  const f=$("fileInput").files[0];
+
+  if(f){
+    promptInput.value+=(promptInput.value?" ":"")+"[Lampiran: "+f.name+"] ";
+  }
+
+  promptInput.focus();
+};
+
+/* ---------- Mikrofon ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
 if(SR){
-  const rec=new SR();rec.lang="id-ID";rec.interimResults=true;
-  rec.onstart=()=>$("micBtn").classList.add("on");rec.onend=()=>$("micBtn").classList.remove("on");
-  rec.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;promptInput.value=t};
-  $("micBtn").onclick=()=>{try{rec.start()}catch(e){rec.stop()}};
-}else{$("micBtn").onclick=()=>toast("Fitur suara belum didukung browser ini")}
-</script>
-</body>
-</html>
+
+  const rec=new SR();
+  rec.lang="id-ID";
+  rec.interimResults=true;
+
+  rec.onstart=()=>$("micBtn").classList.add("on");
+  rec.onend=()=>$("micBtn").classList.remove("on");
+
+  rec.onresult=e=>{
+    let t="";
+
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      t+=e.results[i][0].transcript;
+    }
+
+    promptInput.value=t;
+  };
+
+  $("micBtn").onclick=()=>{
+    try{
+      rec.start();
+    }catch(e){
+      rec.stop();
+    }
+  };
+
+}else{
+  $("micBtn").onclick=()=>toast("Fitur suara belum didukung browser ini");
+}
