@@ -38,8 +38,6 @@ export default {
     if (!content) {
       return json({ error: "Isi dokumen kosong." }, 400);
     }
-
-    const pdfDoc = await PDFDocument.create();
     const pdfDoc = await PDFDocument.create();
 
 const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -154,7 +152,18 @@ for (const paragraph of cleanContent.split(/\r?\n/)) {
 
   y -= 8;
 }
+const pages = pdfDoc.getPages();
 
+pages.forEach((pdfPage, index) => {
+  const pageNumber = `${index + 1} / ${pages.length}`;
+
+  pdfPage.drawText(pageNumber, {
+    x: pageWidth - margin - 60,
+    y: 25,
+    size: 9,
+    font
+  });
+});
 const pdfBytes = await pdfDoc.save();
     const safeTitle = title.replace(/[^a-z0-9-_]/gi, "_").slice(0, 60);
 
