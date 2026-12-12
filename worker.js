@@ -68,7 +68,79 @@ const lineHeight = 16;
 const pageWidth = 595;
 const pageHeight = 842;
 const maxWidth = pageWidth - margin * 2;
+// COVER OTOMATIS ONEWORLD DIGITAL
+const cover = pdfDoc.addPage([pageWidth, pageHeight]);
 
+cover.drawRectangle({
+  x: 0,
+  y: 0,
+  width: pageWidth,
+  height: pageHeight,
+  color: rgb(0.06, 0.12, 0.22)
+});
+
+cover.drawRectangle({
+  x: 0,
+  y: 0,
+  width: 12,
+  height: pageHeight,
+  color: rgb(0.1, 0.65, 0.75)
+});
+
+cover.drawText("ONEWORLD DIGITAL", {
+  x: 55,
+  y: 690,
+  size: 16,
+  font: boldFont,
+  color: rgb(0.3, 0.85, 0.9)
+});
+
+const titleWords = cleanTitle.split(/\s+/);
+let coverLines = [];
+let coverLine = "";
+
+for (const word of titleWords) {
+  const test = coverLine ? coverLine + " " + word : word;
+
+  if (boldFont.widthOfTextAtSize(test, 30) > 470) {
+    coverLines.push(coverLine);
+    coverLine = word;
+  } else {
+    coverLine = test;
+  }
+}
+
+if (coverLine) coverLines.push(coverLine);
+
+let coverY = 570;
+
+for (const line of coverLines) {
+  cover.drawText(line, {
+    x: 55,
+    y: coverY,
+    size: 30,
+    font: boldFont,
+    color: rgb(1, 1, 1)
+  });
+
+  coverY -= 42;
+}
+
+cover.drawText("Panduan Digital untuk Pemula", {
+  x: 55,
+  y: coverY - 25,
+  size: 13,
+  font,
+  color: rgb(0.8, 0.85, 0.9)
+});
+
+cover.drawText("Dibuat dengan OneWorld AI", {
+  x: 55,
+  y: 90,
+  size: 11,
+  font,
+  color: rgb(0.7, 0.75, 0.8)
+});
 let page = pdfDoc.addPage([pageWidth, pageHeight]);
 let y = pageHeight - margin;
 
