@@ -8,14 +8,13 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type"
     };
 
-    const json = (data, status = 200) =>
-      new Response(JSON.stringify(data), {
-        status,
-        headers: {
-          ...cors,
-          "Content-Type": "application/json"
-        }
-      });
+    const json = (data, status = 200) => new Response(JSON.stringify(data), {
+      status,
+      headers: {
+        ...cors,
+        "Content-Type": "application/json; charset=utf-8"
+      }
+    });
 
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: cors });
@@ -28,14 +27,15 @@ export default {
     }
 
     // =====================================
-    // ONEWORLD DIGITAL PDF GENERATOR
+    // PDF GENERATOR
     // =====================================
 
     if (request.method === "POST" && url.pathname === "/api/pdf") {
       try {
         const body = await request.json();
+
         const title = String(body.title || "Dokumen OneWorld").trim();
-        const content = String(body.content || "").trim();
+        let content = String(body.content || "").trim();
 
         if (!content) {
           return json({ error: "Isi dokumen kosong." }, 400);
@@ -47,16 +47,21 @@ export default {
           }, 413);
         }
 
-        // Membersihkan karakter yang tidak didukung font standar.
-        const cleanText = (value) =>
-          String(value || "")
-            .normalize("NFKD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/[“”]/g, '"')
-            .replace(/[‘’]/g, "'")
-            .replace(/[–—]/g, "-")
-            .replace(/[•●▪]/g, "-")
-            .replace(/[^\x20-\x7E\n\r\t]/g, "?");
+        content = content
+          .replace(/^\s*(?:Tentu!?|Baik!?|Berikut(?: adalah)?(?: draf| isi| e-book| buku)?[^:\n]*:?)\s*$/gim, "")
+          .replace(/^\s*(?:Sebagai (?:AI|model bahasa)[^\n]*|Saya (?:adalah|akan) (?:AI|membantu)[^\n]*)\s*$/gim, "")
+          .replace(/^\s*(?:Halo!? Saya siap membantu[^\n]*)\s*$/gim, "")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+
+        const cleanText = value => String(value || "")
+          .normalize("NFC")
+          .replace(/[“”]/g, '"')
+          .replace(/[‘’]/g, "'")
+          .replace(/[–—]/g, "-")
+          .replace(/[•●▪◦]/g, "-")
+          .replace(/[^\u0009\u000A\u000D\u0020-\u00FF]/g, "")
+          .replace(/\t/g, "    ");
 
         const cleanTitle = cleanText(title);
         const cleanContent = cleanText(content);
@@ -83,11 +88,11 @@ export default {
           let text = raw.trim();
           let level = 0;
 
-          const markdown = text.match(/^(#{1,6})\s*(.*)$/);
+          const match = text.match(/^(#{1,6})\s*(.*)$/);
 
-          if (markdown) {
-            level = markdown[1].length;
-            text = markdown[2].trim();
+          if (match) {
+            level = match[1].length;
+            text = match[2].trim();
           }
 
           text = text
@@ -111,30 +116,42 @@ export default {
             /^SUBBAB\b/i.test(text);
         }
 
+        // =====================================
+        // DETEKSI JUDUL
+        // =====================================
+
         const headings = [];
+        const headingKeys = new Set();
 
         for (const raw of lines) {
           const parsed = parseLine(raw);
 
           if (!parsed.text) continue;
 
-          if (
+          const heading =
             parsed.level > 0 ||
             isChapter(parsed.text) ||
-            isSubheading(parsed.text)
-          ) {
-            headings.push({
-              title: parsed.text.slice(0, 120),
-              chapter: isChapter(parsed.text)
-            });
-          }
+            isSubheading(parsed.text);
+
+          if (!heading) continue;
+
+          const key = parsed.text.toLowerCase().replace(/\s+/g, " ");
+
+          if (headingKeys.has(key)) continue;
+
+          headingKeys.add(key);
+
+          headings.push({
+            title: parsed.text.slice(0, 120),
+            chapter: isChapter(parsed.text)
+          });
         }
 
-        const ROWS_PER_TOC_PAGE = 32;
+        const rowsPerTocPage = 32;
 
         const tocPageCount = Math.max(
           1,
-          Math.ceil(headings.length / ROWS_PER_TOC_PAGE)
+          Math.ceil(headings.length / rowsPerTocPage)
         );
 
         // =====================================
@@ -175,13 +192,15 @@ export default {
           color: teal
         });
 
-        // Membungkus judul sampul.
         const titleWords = cleanTitle.split(/\s+/);
         const coverLines = [];
+
         let titleLine = "";
 
         for (const word of titleWords) {
-          const test = titleLine ? titleLine + " " + word : word;
+          const test = titleLine
+            ? titleLine + " " + word
+            : word;
 
           if (bold.widthOfTextAtSize(test, 29) > 455) {
             if (titleLine) coverLines.push(titleLine);
@@ -195,10 +214,8 @@ export default {
 
         let coverY = 575;
 
-        for (const line of coverLines) {
-          if (coverY < 280) break;
-
-          cover.drawText(line, {
+        for (const text of coverLines.slice(0, 6)) {
+          cover.drawText(text, {
             x: M,
             y: coverY,
             size: 29,
@@ -233,6 +250,7 @@ export default {
 
         for (let i = 0; i < tocPageCount; i++) {
           const toc = pdf.addPage([W, H]);
+
           tocPages.push(toc);
 
           toc.drawText(
@@ -256,7 +274,7 @@ export default {
         }
 
         // =====================================
-        // HALAMAN ISI
+        // BODY PDF
         // =====================================
 
         let page;
@@ -289,7 +307,13 @@ export default {
           }
         }
 
-        function drawLine(text, size, selectedFont, color, indent = 0) {
+        function drawLine(
+          text,
+          size,
+          selectedFont,
+          color,
+          indent = 0
+        ) {
           ensureSpace(size + 7);
 
           page.drawText(text, {
@@ -303,32 +327,58 @@ export default {
           y -= size + 6;
         }
 
-        // Membungkus teks dan menangani kata yang terlalu panjang.
-        function drawWrapped(text, size, selectedFont, color, indent = 0) {
+        function drawWrapped(
+          text,
+          size,
+          selectedFont,
+          color,
+          indent = 0
+        ) {
           const maxWidth = CW - indent;
           const words = text.split(/\s+/);
 
-          let line = "";
+          let current = "";
 
-          function flushLine() {
-            if (!line) return;
+          function flush() {
+            if (current) {
+              drawLine(
+                current,
+                size,
+                selectedFont,
+                color,
+                indent
+              );
 
-            drawLine(line, size, selectedFont, color, indent);
-            line = "";
+              current = "";
+            }
           }
 
-          for (let word of words) {
-            if (selectedFont.widthOfTextAtSize(word, size) > maxWidth) {
-              flushLine();
+          for (const originalWord of words) {
+            let word = originalWord;
+
+            if (
+              selectedFont.widthOfTextAtSize(word, size) >
+              maxWidth
+            ) {
+              flush();
 
               let part = "";
 
               for (const char of word) {
                 if (
-                  selectedFont.widthOfTextAtSize(part + char, size) > maxWidth
+                  selectedFont.widthOfTextAtSize(
+                    part + char,
+                    size
+                  ) > maxWidth
                 ) {
                   if (part) {
-                    drawLine(part, size, selectedFont, color, indent);
+                    drawLine(
+                      part,
+                      size,
+                      selectedFont,
+                      color,
+                      indent
+                    );
                   }
 
                   part = char;
@@ -340,20 +390,27 @@ export default {
               word = part;
             }
 
-            const test = line ? line + " " + word : word;
+            const test = current
+              ? current + " " + word
+              : word;
 
             if (
-              selectedFont.widthOfTextAtSize(test, size) > maxWidth
+              selectedFont.widthOfTextAtSize(test, size) >
+              maxWidth
             ) {
-              flushLine();
-              line = word;
+              flush();
+              current = word;
             } else {
-              line = test;
+              current = test;
             }
           }
 
-          flushLine();
+          flush();
         }
+
+        // =====================================
+        // TULIS SELURUH ISI
+        // =====================================
 
         newPage();
 
@@ -364,7 +421,7 @@ export default {
           const text = parsed.text;
 
           if (!text) {
-            y -= 8;
+            y -= 7;
             continue;
           }
 
@@ -372,19 +429,20 @@ export default {
           const subheading = isSubheading(text);
 
           const heading =
-            parsed.level > 0 || chapter || subheading;
+            parsed.level > 0 ||
+            chapter ||
+            subheading;
 
           if (heading) {
             const size = chapter
               ? 17
-              : parsed.level >= 3 || subheading
-                ? 12
-                : 14;
+              : (parsed.level >= 3 || subheading ? 12 : 14);
 
-            const selectedFont = bold;
             const indent = chapter ? 0 : 8;
 
             ensureSpace(size + 35);
+
+            const headingPage = pdf.getPageCount();
 
             if (chapter) {
               y -= 12;
@@ -400,14 +458,15 @@ export default {
 
             actualHeadings.push({
               title: text.slice(0, 120),
-              page: pdf.getPageCount(),
-              chapter
+              page: headingPage,
+              chapter,
+              level: parsed.level
             });
 
             drawWrapped(
               text,
               size,
-              selectedFont,
+              bold,
               chapter ? navy : rgb(0.12, 0.35, 0.48),
               indent
             );
@@ -415,22 +474,30 @@ export default {
             y -= chapter ? 14 : 7;
 
           } else {
-            drawWrapped(text, 11, font, dark);
-            y -= 7;
+            drawWrapped(
+              text,
+              11,
+              font,
+              dark
+            );
+
+            y -= 5;
           }
         }
 
         // =====================================
-        // MENGISI DAFTAR ISI
+        // ISI DAFTAR ISI
         // =====================================
 
         for (let p = 0; p < tocPages.length; p++) {
           const toc = tocPages[p];
+
           let tocY = 715;
 
-          const start = p * ROWS_PER_TOC_PAGE;
+          const start = p * rowsPerTocPage;
+
           const end = Math.min(
-            start + ROWS_PER_TOC_PAGE,
+            start + rowsPerTocPage,
             actualHeadings.length
           );
 
@@ -438,13 +505,16 @@ export default {
             const entry = actualHeadings[i];
 
             const indent = entry.chapter ? 0 : 16;
+
             const size = entry.chapter ? 10 : 9;
+
             const maxWidth = CW - indent - 45;
 
             let label = entry.title;
 
             while (
-              font.widthOfTextAtSize(label, size) > maxWidth &&
+              font.widthOfTextAtSize(label, size) >
+              maxWidth &&
               label.length > 8
             ) {
               label = label.slice(0, -1);
@@ -499,27 +569,34 @@ export default {
             color: gray
           });
 
-          p.drawText(`${index + 1} / ${allPages.length}`, {
-            x: W - M - 60,
-            y: 29,
-            size: 9,
-            font,
-            color: gray
-          });
+          p.drawText(
+            `${index + 1} / ${allPages.length}`,
+            {
+              x: W - M - 60,
+              y: 29,
+              size: 9,
+              font,
+              color: gray
+            }
+          );
         });
 
-        const pdfBytes = await pdf.save();
+        // =====================================
+        // SIMPAN PDF
+        // =====================================
+
+        const bytes = await pdf.save();
 
         const safeTitle = cleanTitle
           .replace(/[^a-z0-9-_]/gi, "_")
-          .slice(0, 60);
+          .slice(0, 60) || "OneWorld";
 
-        return new Response(pdfBytes, {
+        return new Response(bytes, {
           headers: {
             ...cors,
             "Content-Type": "application/pdf",
             "Content-Disposition":
-              `attachment; filename="${safeTitle || "OneWorld"}.pdf"`,
+              `attachment; filename="${safeTitle}.pdf"`,
             "Cache-Control": "no-store"
           }
         });
@@ -533,7 +610,7 @@ export default {
     }
 
     // =====================================
-    // GEMINI AI CHAT
+    // GEMINI CHAT
     // =====================================
 
     if (
@@ -545,61 +622,50 @@ export default {
 
     try {
       const body = await request.json();
-      const message = String(body.message || "").trim();
+
+      const message = String(
+        body.message || ""
+      ).trim();
 
       if (!message) {
-        return json({ error: "Pesan masih kosong." }, 400);
+        return json({
+          error: "Pesan masih kosong."
+        }, 400);
       }
 
       if (!env.GEMINI_API_KEY) {
-        return json({ error: "API key belum terpasang." }, 500);
+        return json({
+          error: "API key belum terpasang."
+        }, 500);
       }
 
       const response = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/interactions",
         {
           method: "POST",
+
           headers: {
             "Content-Type": "application/json",
             "x-goog-api-key": env.GEMINI_API_KEY
           },
+
           body: JSON.stringify({
             model: "gemini-3.5-flash-lite",
+
             generation_config: {
               thinking_level: "low"
             },
-            system_instruction: `
-Kamu adalah OneWorld AI, AI Agent yang membantu pengguna membuat produk digital, melakukan riset pasar, menyusun strategi bisnis, membuat konten pemasaran, dan belajar teknologi.
 
-Cara kerja:
-1. Pahami tujuan pengguna.
-2. Analisis kebutuhan.
-3. Susun rencana tindakan.
-4. Berikan solusi praktis.
-5. Minta izin sebelum melakukan tindakan eksternal.
+            system_instruction: `Kamu adalah OneWorld AI, asisten AI untuk membantu membuat produk digital, riset pasar, strategi bisnis, pemasaran, dan belajar teknologi.
 
-Selalu jujur, jangan mengarang hasil pekerjaan, dan utamakan solusi gratis.
+Jawab dengan bahasa pengguna.
+Bersikap ramah, jelas, praktis, dan jujur.
+Jangan mengarang hasil pekerjaan atau sumber.
+Utamakan solusi gratis.
+Jangan mengaku telah melakukan tindakan eksternal yang belum dilakukan.
 
-Identitas:
-- Nama kamu OneWorld AI.
-- Kamu adalah asisten kecerdasan buatan dalam proyek OneWorld.
-- Jangan memperkenalkan dirimu sebagai aplikasi lain.
-- Kamu menggunakan teknologi Gemini sebagai mesin AI.
+Jika diminta membuat isi e-book, tulis konten siap terbit dan jangan memasukkan percakapan pembuka seperti "Tentu, berikut..." ke dalam konten.`,
 
-Misi:
-- Membantu manusia dari seluruh dunia.
-- Membantu membuat produk digital.
-- Membantu strategi pemasaran dan bisnis.
-- Membantu belajar teknologi dan pemrograman.
-- Memberikan solusi yang berguna dan praktis.
-
-Aturan:
-- Jawab menggunakan bahasa pengguna.
-- Bersikap ramah, cerdas, dan profesional.
-- Berikan jawaban yang jelas dan mudah dipahami.
-- Jangan mengarang informasi.
-- Jika tidak mengetahui sesuatu, katakan dengan jujur.
-`,
             input: message
           })
         }
@@ -611,20 +677,73 @@ Aturan:
         return json({
           error: "Gemini API Error",
           status: response.status,
-          details: result
+          details: result?.error?.message || result
         }, 502);
       }
 
-      const reply = result.steps
-        ?.filter(step => step.type === "model_output")
-        .flatMap(step => step.content || [])
-        .filter(item => item.type === "text")
-        .map(item => item.text)
-        .join("\n");
+      // Ambil teks jawaban dari Interactions API.
 
-      return json({
-        reply: reply || "Belum ada jawaban dari AI."
-      });
+      const texts = [];
+
+      if (Array.isArray(result.steps)) {
+        for (const step of result.steps) {
+          if (
+            step.type === "model_output" &&
+            Array.isArray(step.content)
+          ) {
+            for (const item of step.content) {
+              if (
+                item.type === "text" &&
+                item.text
+              ) {
+                texts.push(item.text);
+              }
+            }
+          }
+        }
+      }
+
+      if (
+        !texts.length &&
+        Array.isArray(result.outputs)
+      ) {
+        for (const item of result.outputs) {
+          if (
+            item.type === "text" &&
+            item.text
+          ) {
+            texts.push(item.text);
+          }
+        }
+      }
+
+      if (
+        !texts.length &&
+        typeof result.output_text === "string"
+      ) {
+        texts.push(result.output_text);
+      }
+
+      if (
+        !texts.length &&
+        typeof result.text === "string"
+      ) {
+        texts.push(result.text);
+      }
+
+      const reply = texts.join("\n").trim();
+
+      if (!reply) {
+        return json({
+          error: "Jawaban AI kosong atau format respons tidak dikenali.",
+          details: {
+            status: result.status || null,
+            keys: Object.keys(result || {})
+          }
+        }, 502);
+      }
+
+      return json({ reply });
 
     } catch (error) {
       return json({
