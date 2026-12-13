@@ -116,9 +116,7 @@ export default {
             /^SUBBAB\b/i.test(text);
         }
 
-        // =====================================
-        // DETEKSI JUDUL
-        // =====================================
+        // DETEKSI JUDUL DAN BAB
 
         const headings = [];
         const headingKeys = new Set();
@@ -409,12 +407,13 @@ export default {
         }
 
         // =====================================
-        // TULIS SELURUH ISI
+        // TULIS SELURUH ISI DOKUMEN
         // =====================================
 
         newPage();
 
         const actualHeadings = [];
+        const seenBodyHeadings = new Set();
 
         for (const raw of lines) {
           const parsed = parseLine(raw);
@@ -434,6 +433,12 @@ export default {
             subheading;
 
           if (heading) {
+            const key = text.toLowerCase().replace(/\s+/g, " ");
+
+            if (seenBodyHeadings.has(key)) continue;
+
+            seenBodyHeadings.add(key);
+
             const size = chapter
               ? 17
               : (parsed.level >= 3 || subheading ? 12 : 14);
@@ -441,8 +446,6 @@ export default {
             const indent = chapter ? 0 : 8;
 
             ensureSpace(size + 35);
-
-            const headingPage = pdf.getPageCount();
 
             if (chapter) {
               y -= 12;
@@ -458,9 +461,8 @@ export default {
 
             actualHeadings.push({
               title: text.slice(0, 120),
-              page: headingPage,
-              chapter,
-              level: parsed.level
+              page: pdf.getPageCount(),
+              chapter
             });
 
             drawWrapped(
@@ -505,16 +507,13 @@ export default {
             const entry = actualHeadings[i];
 
             const indent = entry.chapter ? 0 : 16;
-
             const size = entry.chapter ? 10 : 9;
-
             const maxWidth = CW - indent - 45;
 
             let label = entry.title;
 
             while (
-              font.widthOfTextAtSize(label, size) >
-              maxWidth &&
+              font.widthOfTextAtSize(label, size) > maxWidth &&
               label.length > 8
             ) {
               label = label.slice(0, -1);
@@ -581,9 +580,7 @@ export default {
           );
         });
 
-        // =====================================
         // SIMPAN PDF
-        // =====================================
 
         const bytes = await pdf.save();
 
@@ -639,24 +636,7 @@ export default {
         }, 500);
       }
 
-      const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/interactions",
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY
-          },
-
-          body: JSON.stringify({
-            model: "gemini-3.5-flash-lite",
-
-            generation_config: {
-              thinking_level: "low"
-            },
-
-            system_instruction: `Kamu adalah OneWorld AI, asisten AI untuk membantu membuat produk digital, riset pasar, strategi bisnis, pemasaran, dan belajar teknologi.
+      const systemInstruction = `Kamu adalah OneWorld AI, asisten AI untuk membantu membuat produk digital, riset pasar, strategi bisnis, pemasaran, dan belajar teknologi.
 
 Jawab dengan bahasa pengguna.
 Bersikap ramah, jelas, praktis, dan jujur.
@@ -664,24 +644,131 @@ Jangan mengarang hasil pekerjaan atau sumber.
 Utamakan solusi gratis.
 Jangan mengaku telah melakukan tindakan eksternal yang belum dilakukan.
 
-Jika diminta membuat isi e-book, tulis konten siap terbit dan jangan memasukkan percakapan pembuka seperti "Tentu, berikut..." ke dalam konten.`,
+Jika diminta membuat isi e-book, tulis konten siap terbit dan jangan memasukkan percakapan pembuka seperti "Tentu, berikut..." ke dalam konten.`;
 
-            input: message
-          })
+      // AUTOMATIC RETRY DAN MODEL FALLBACK
+
+      const models = [
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-flash"
+      ];
+
+      let response = null;
+      let result = null;
+      let lastError = null;
+
+      for (const model of models) {
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+
+          try {
+            response = await fetch(
+              "https://generativelanguage.googleapis.com/v1beta/interactions",
+              {
+                method: "POST",
+
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-goog-api-key": env.GEMINI_API_KEY
+                },
+
+                body: JSON.stringify({
+                  model,
+
+                  generation_config: {
+                    thinking_level: "low"
+                  },
+
+                  system_instruction: systemInstruction,
+
+                  input: message
+                })
+              }
+            );
+
+            const responseText = await response.text();
+
+            try {
+              result = responseText
+                ? JSON.parse(responseText)
+                : {};
+            } catch {
+              result = {
+                error: {
+                  message: responseText || "Respons Gemini tidak valid."
+                }
+              };
+            }
+
+            if (response.ok) {
+              lastError = null;
+              break;
+            }
+
+            lastError = {
+              status: response.status,
+              details: result?.error?.message || result
+            };
+
+            const retryable = [
+              408, 500, 502, 503, 504
+            ].includes(response.status);
+
+            if (!retryable) break;
+
+          } catch (error) {
+            lastError = {
+              status: 0,
+              details: error.message
+            };
+          }
+
+          if (
+            attempt === 0 &&
+            lastError &&
+            [0, 408, 500, 502, 503, 504].includes(lastError.status)
+          ) {
+            await new Promise(resolve =>
+              setTimeout(resolve, 1200)
+            );
+          } else {
+            break;
+          }
         }
-      );
 
-      const result = await response.json();
+        if (response && response.ok) break;
 
-      if (!response.ok) {
+        if (
+          lastError &&
+          ![0, 408, 500, 502, 503, 504].includes(lastError.status)
+        ) {
+          break;
+        }
+      }
+
+      if (!response || !response.ok) {
+        const status =
+          lastError?.status ||
+          response?.status ||
+          502;
+
         return json({
-          error: "Gemini API Error",
-          status: response.status,
-          details: result?.error?.message || result
+          error: status === 429
+            ? "Batas permintaan Gemini tercapai. Coba lagi beberapa saat atau periksa kuota API."
+            : "Gemini sedang sibuk atau tidak dapat dijangkau. Silakan coba lagi beberapa saat.",
+
+          status,
+
+          details:
+            lastError?.details ||
+            "Tidak ada detail tambahan.",
+
+          attemptedModels: models
+
         }, 502);
       }
 
-      // Ambil teks jawaban dari Interactions API.
+      // MEMBACA JAWABAN GEMINI
 
       const texts = [];
 
@@ -736,10 +823,12 @@ Jika diminta membuat isi e-book, tulis konten siap terbit dan jangan memasukkan 
       if (!reply) {
         return json({
           error: "Jawaban AI kosong atau format respons tidak dikenali.",
+
           details: {
             status: result.status || null,
             keys: Object.keys(result || {})
           }
+
         }, 502);
       }
 
