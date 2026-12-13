@@ -93,11 +93,13 @@ export default {
           }
 
           text = text
-            .replace(/^\*\*(.*?)\*\*$/, "$1")
-            .replace(/^__(.*?)__$/, "$1")
-            .replace(/^\*(.*?)\*$/, "$1")
-            .replace(/^_(.*?)_$/, "$1")
-            .trim();
+  .replace(/\*\*(.*?)\*\*/g, "$1")
+  .replace(/__(.*?)__/g, "$1")
+  .replace(/\*(.*?)\*/g, "$1")
+  .replace(/_(.*?)_/g, "$1")
+  .replace(/~~(.*?)~~/g, "$1")
+  .replace(/`(.*?)`/g, "$1")
+  .trim();
 
           return { text, level };
         }
