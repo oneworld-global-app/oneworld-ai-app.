@@ -59,6 +59,14 @@ main::-webkit-scrollbar{width:5px}main::-webkit-scrollbar-thumb{background:#3454
 #toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#173d72;color:white;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:30;font-size:13px;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 .pdf-button{display:block;margin:12px 0 20px 43px;padding:13px 20px;border:1px solid #27c7ff;border-radius:14px;background:linear-gradient(135deg,#1456ff,#3a22e8);color:white;font-size:15px;font-weight:bold}
+.tool-page{width:100%;max-width:850px;margin:8px auto 30px}
+.tool-page h2{font-size:24px;margin:8px 0 9px;background:linear-gradient(90deg,#55caff,#a18aff);color:transparent;background-clip:text;-webkit-background-clip:text}
+.tool-page>p{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:20px}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool-card{min-width:0;text-align:left;padding:16px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(145deg,var(--panel),rgba(22,140,255,.07));color:var(--text);transition:transform .18s,border-color .18s}
+.tool-card:active{transform:scale(.98)}.tool-card strong{display:block;font-size:14px;margin-bottom:7px}.tool-card span{display:block;color:var(--muted);font-size:12px;line-height:1.55}
+.tool-note{margin-top:18px;padding:13px;border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:11px;line-height:1.6}
+@media(max-width:420px){.tool-grid{grid-template-columns:1fr}.tool-page h2{font-size:21px}}
 #fileInput{display:none}
 @media(min-width:700px){main{padding-left:45px;padding-right:45px}.hero{padding-top:85px}}
 </style>
@@ -93,7 +101,6 @@ main::-webkit-scrollbar{width:5px}main::-webkit-scrollbar-thumb{background:#3454
 <button class="tool-btn" id="sendBtn" title="Kirim">➤</button><input type="file" id="fileInput"></div>
 <div class="footer">OneWorld AI • AI for Everyone</div></div>
 </div>
-
 <script>
 const API_URL="https://late-sea-9f2b.ramsonmanalu28.workers.dev/api/chat";
 const PDF_URL=API_URL.replace("/api/chat","/api/pdf");
@@ -111,118 +118,112 @@ function scrollDown(){requestAnimationFrame(()=>$("main").scrollTop=$("main").sc
 function leaveHome(){$("hero").classList.add("hidden");document.querySelector(".demo").classList.add("hidden")}
 function showHome(){$("hero").classList.remove("hidden");document.querySelector(".demo").classList.remove("hidden");chat.innerHTML="";currentChat=[];currentChatId=Date.now();$("status").textContent="";$("main").scrollTop=0}
 function addUser(text){leaveHome();const r=document.createElement("div");r.className="row user";const b=document.createElement("div");b.className="message-text";b.textContent=text;r.appendChild(b);chat.appendChild(r);scrollDown()}
-function addAI(text,animate){leaveHome();const r=document.createElement("div");r.className="row ai";const logo=document.createElement("div");logo.className="logo";logo.textContent="🌐";const body=document.createElement("div");body.className="message-text";r.append(logo,body);chat.appendChild(r);if(!animate){body.innerHTML=md(text);scrollDown();return Promise.resolve()}return new Promise(done=>{let i=0;function tick(){i=Math.min(i+4,text.length);body.innerHTML=md(text.slice(0,i));scrollDown();if(i<text.length)setTimeout(tick,12);else done()}tick()})}
-function addTyping(){const r=document.createElement("div");r.className="row ai";r.id="typing";r.innerHTML='<div class="logo">🌐</div><div class="message-text"><span class="typing"><i></i><i></i><i></i></span></div>';chat.appendChild(r);scrollDown()}
+function addAI(text,animate){leaveHome();const r=document.createElement("div");r.className="row ai";const logo=document.createElement("div");logo.className="logo";logo.textContent="🌐";const body=document.createElement("div");body.className="message-text";r.append(logo,body);chat.appendChild(r);if(!animate){body.innerHTML=md(text);scrollDown();return Promise.resolve()}return new Promise(done=>{let i=0;function tick(){i=Math.min(i+5,text.length);body.innerHTML=md(text.slice(0,i));scrollDown();if(i<text.length)setTimeout(tick,10);else done()}tick()})}
+function addTyping(){if($("typing"))return;$("typing")?.remove();const r=document.createElement("div");r.className="row ai";r.id="typing";r.innerHTML='<div class="logo">🌐</div><div class="message-text"><span class="typing"><i></i><i></i><i></i></span></div>';chat.appendChild(r);scrollDown()}
+function removeTyping(){$("typing")?.remove()}
 function saveHistory(){if(!currentChat.length)return;const first=currentChat.find(m=>m.role==="user");chats=chats.filter(c=>c.id!==currentChatId);chats.unshift({id:currentChatId,title:(first?first.text:"Percakapan baru").slice(0,38),items:currentChat});chats=chats.slice(0,30);try{localStorage.setItem("oneworld_chats",JSON.stringify(chats))}catch(e){}}
 
-/* PEMBUATAN E-BOOK BERTAHAP */
+/* PEMBUATAN E-BOOK */
 function isPDFRequest(text){return /\bpdf\b|e-?book|ebook/i.test(text)||/(buat|buatkan|jadikan|ubah|unduh|download).*(dokumen|file|buku)/i.test(text)}
-function getDocumentTitle(text){
-  const patterns=[
-    /(?:berjudul|judul)\s+(.+?)(?=\s+(?:dengan|sebanyak|terdiri|sertakan|lengkapi|buat|gunakan)\b|[.!?]|$)/i,
-    /(?:tentang|mengenai)\s+(.+?)(?=\s+(?:dengan|sebanyak|terdiri|sertakan|lengkapi|buat|gunakan)\b|[.!?]|$)/i
-  ];
-  for(const pattern of patterns){
-    const match=text.match(pattern);
-    if(match&&match[1])return match[1].trim().replace(/^['"“]|['"”]$/g,"");
-  }
-  return "Panduan OneWorld AI";
-}
-function requestedChapterCount(text){const m=text.match(/(\d{1,2})\s*bab/i);if(!m)return 6;return Math.max(3,Math.min(12,Number(m[1])))}
-
+function getDocumentTitle(text){const m=text.match(/(?:berjudul|judul)\s+(.+?)(?:\s+dengan\s+\d+\s*bab)?[.!?]*$/i);return m&&m[1]?m[1].trim():"Panduan Bisnis Digital untuk Pemula"}
+function requestedChapterCount(text){const m=text.match(/(\d{1,2})\s*bab/i);return m?Math.max(3,Math.min(12,Number(m[1]))):6}
 async function requestAI(message){
   const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});
   let data={};try{data=await response.json()}catch(e){}
-  if(!response.ok)throw new Error(data.error||data.message||"Permintaan AI gagal ("+response.status+")");
-  const reply=data.reply||data.response;
-  if(!reply)throw new Error("AI tidak memberikan jawaban.");
-  return reply;
+  if(!response.ok)throw new Error(data.details||data.error||data.message||"Permintaan AI gagal ("+response.status+")");
+  const reply=data.reply||data.response||data.text;
+  if(typeof reply!=="string"||!reply.trim())throw new Error("AI tidak memberikan jawaban yang dapat dibaca.");
+  return reply.trim();
 }
 function parseOutline(raw,topic,count){
-  let cleaned=raw.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
-  let parsed;
-  try{parsed=JSON.parse(cleaned)}catch(e){
-    const start=cleaned.indexOf("{"),end=cleaned.lastIndexOf("}");
-    if(start>=0&&end>start){try{parsed=JSON.parse(cleaned.slice(start,end+1))}catch(err){}}
-  }
+  let cleaned=raw.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""),parsed;
+  try{parsed=JSON.parse(cleaned)}catch(e){const a=cleaned.indexOf("{"),b=cleaned.lastIndexOf("}");if(a>=0&&b>a){try{parsed=JSON.parse(cleaned.slice(a,b+1))}catch(err){}}}
   if(parsed&&Array.isArray(parsed.chapters)){
-    const chapters=parsed.chapters.slice(0,count).map((c,i)=>({
-      title:String(c.title||("Bab "+(i+1))).trim(),
-      instruction:String(c.instruction||c.description||c.title||"Bahas topik ini secara lengkap.").trim()
-    }));
-    if(chapters.length>=3)return {title:String(parsed.title||topic),subtitle:String(parsed.subtitle||"Panduan praktis untuk pembaca"),chapters};
+    const seen=new Set();
+    const chapters=parsed.chapters.map((c,i)=>({title:String(c.title||("Bab "+(i+1))).trim(),instruction:String(c.instruction||c.description||c.title||"Bahas topik ini secara lengkap.").trim()}))
+      .filter(c=>{const k=c.title.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,count);
+    if(chapters.length===count)return {title:String(parsed.title||topic).trim(),subtitle:String(parsed.subtitle||"Panduan praktis untuk pembaca").trim(),chapters};
   }
-  // Cadangan jika AI tidak mengirim JSON yang valid.
-  return {title:topic,subtitle:"Panduan praktis untuk pemula",chapters:Array.from({length:count},(_,i)=>({title:"Bab "+(i+1),instruction:"Susun pembahasan bab ke-"+(i+1)+" secara runtut dan relevan dengan tema "+topic}))};
+  return {title:topic,subtitle:"Panduan praktis untuk pemula",chapters:Array.from({length:count},(_,i)=>({title:"Pembahasan "+(i+1),instruction:"Bahas tahap ke-"+(i+1)+" secara spesifik dan berurutan untuk tema "+topic}))};
 }
 async function generateOutline(topic,count){
-  const prompt="Buat kerangka e-book profesional dalam JSON valid saja, tanpa markdown dan tanpa teks tambahan. Topik: "+topic+". Jumlah bab tepat "+count+". Format: {\"title\":\"...\",\"subtitle\":\"...\",\"chapters\":[{\"title\":\"...\",\"instruction\":\"Arahan isi bab secara spesifik\"}]}. Judul bab harus berurutan, tidak berulang, dan mencakup topik dari dasar sampai penerapan.";
-  const raw=await requestAI(prompt);
+  $("status").textContent="Menyusun kerangka e-book...";
+  const raw=await requestAI("Buat kerangka e-book profesional dalam JSON valid saja, tanpa markdown atau kalimat pembuka. Topik: "+topic+". Jumlah bab tepat "+count+". Format: {\"title\":\"...\",\"subtitle\":\"...\",\"chapters\":[{\"title\":\"...\",\"instruction\":\"Arahan isi bab secara spesifik\"}]}. Semua judul harus unik dan berurutan dari dasar sampai penerapan.");
   return parseOutline(raw,topic,count);
+}
+function removeLeadingSectionTitle(text,title){
+  const lines=text.trim().split(/\r?\n/);
+  while(lines.length&&(!lines[0].trim()||/^#{1,6}\s/.test(lines[0]))) {
+    const first=lines[0].replace(/^#{1,6}\s*/,"").replace(/\*\*/g,"").trim().toLowerCase();
+    if(first===title.toLowerCase()||first.startsWith(title.toLowerCase()+":"))lines.shift();
+    else if(!lines[0].trim())lines.shift();
+    else break;
+  }
+  return lines.join("\n").trim();
 }
 async function generateSection(bookTitle,sectionTitle,instruction,kind){
   const guidance=kind==="foreword"
-    ?"Tulis kata pengantar yang hangat, profesional, dan relevan. Jangan membuat daftar isi."
+    ?"Buat kata pengantar yang hangat dan profesional, menjelaskan tujuan serta manfaat buku."
     :kind==="conclusion"
-    ?"Tulis kesimpulan yang merangkum pelajaran utama dan langkah praktis pembaca. Jangan memperkenalkan bab baru."
-    :"Tulis isi bab e-book secara mendalam dan mudah dipahami. Berikan penjelasan, contoh realistis, langkah praktis, dan rangkuman singkat bila sesuai. Hindari pengulangan dan jangan mengarang data atau sumber.";
-  return await requestAI("Kamu adalah penulis dan editor e-book profesional. Tulis bagian berikut dalam bahasa Indonesia yang jelas dan berkualitas.\nJudul buku: "+bookTitle+"\nBagian: "+sectionTitle+"\nArahan: "+instruction+"\nKetentuan: "+guidance+" Gunakan judul bagian di awal. Buat isi yang substansial, terstruktur dengan subjudul bila perlu, dan siap dimasukkan ke PDF. Jangan menulis bahwa kamu adalah AI.");
+    ?"Rangkum pelajaran utama dan berikan rencana tindakan yang realistis. Jangan menambah bab baru."
+    :"Tulis isi bab secara mendalam, terstruktur, mudah dipahami, dengan contoh realistis dan langkah praktis. Hindari pengulangan, klaim tanpa dasar, dan data palsu.";
+  const raw=await requestAI("Tulis konten buku profesional dalam bahasa Indonesia.\nJudul buku: "+bookTitle+"\nBagian: "+sectionTitle+"\nArahan: "+instruction+"\n"+guidance+"\nPENTING: keluarkan isi bagian saja. Jangan tulis judul bagian, jangan beri salam, jangan memberi kalimat seperti 'Tentu, berikut...', jangan menyebut AI atau proses penulisan.");
+  return removeLeadingSectionTitle(raw,sectionTitle);
 }
 async function generateEbook(userRequest){
-  const title=getDocumentTitle(userRequest);
-  const count=requestedChapterCount(userRequest);
-  $("status").textContent="Menyusun kerangka e-book...";
-  const outline=await generateOutline(title,count);
-  const bookTitle=outline.title||title;
-  const sections=[];
+  const title=getDocumentTitle(userRequest),count=requestedChapterCount(userRequest);
+  const outline=await generateOutline(title,count),sections=[];
   $("status").textContent="Menulis kata pengantar...";
-  const foreword=await generateSection(bookTitle,"Kata Pengantar","Perkenalkan tujuan buku, manfaat, sasaran pembaca, dan cara menggunakan panduan.","foreword");
-  sections.push("## Kata Pengantar\n\n"+foreword);
-  const toc=["## Daftar Isi","Kata Pengantar",...outline.chapters.map((ch,i)=>"Bab "+(i+1)+": "+ch.title),"Kesimpulan"].join("\n");
+  const foreword=await generateSection(outline.title,"Kata Pengantar","Jelaskan tujuan buku, manfaat, sasaran pembaca, dan cara menggunakan panduan.","foreword");
+  sections.push("## KATA PENGANTAR\n\n"+foreword);
+  const roman=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
   for(let i=0;i<outline.chapters.length;i++){
     const ch=outline.chapters[i];
     $("status").textContent="Menulis Bab "+(i+1)+" dari "+outline.chapters.length+": "+ch.title;
-    const body=await generateSection(bookTitle,"Bab "+(i+1)+": "+ch.title,ch.instruction,"chapter");
-    sections.push("## Bab "+(i+1)+": "+ch.title+"\n\n"+body);
+    const body=await generateSection(outline.title,ch.title,ch.instruction,"chapter");
+    sections.push("## BAB "+roman[i]+": "+ch.title+"\n\n"+body);
   }
   $("status").textContent="Menulis kesimpulan...";
-  const conclusion=await generateSection(bookTitle,"Kesimpulan","Rangkum seluruh isi buku dan berikan langkah praktis lanjutan bagi pembaca.","conclusion");
-  sections.push("## Kesimpulan\n\n"+conclusion);
-  return {title:bookTitle,content:"# "+bookTitle+"\n\n"+(outline.subtitle||"Panduan praktis")+"\n\n"+toc+"\n\n---\n\n"+sections.join("\n\n---\n\n")};
+  const conclusion=await generateSection(outline.title,"Kesimpulan","Rangkum isi buku dan berikan langkah lanjutan yang dapat dilakukan pembaca.","conclusion");
+  sections.push("## KESIMPULAN\n\n"+conclusion);
+  return {title:outline.title||title,content:"# "+(outline.title||title)+"\n\n"+(outline.subtitle||"")+"\n\n"+sections.join("\n\n")};
 }
 async function createPDF(title,content){
+  $("status").textContent="Mengirim naskah ke pembuat PDF...";
   const response=await fetch(PDF_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,content})});
-  if(!response.ok){let message="Gagal membuat PDF.";try{const e=await response.json();message=e.error||e.message||message}catch(e){}throw new Error(message)}
+  if(!response.ok){let message="Gagal membuat PDF.";try{const e=await response.json();message=e.details||e.error||message}catch(e){}throw new Error(message)}
   const blob=await response.blob();if(!blob.size)throw new Error("File PDF kosong.");
   const url=URL.createObjectURL(blob),button=document.createElement("button");
   button.className="pdf-button";button.type="button";button.textContent="⬇️ Unduh PDF";
   button.onclick=()=>{const a=document.createElement("a");a.href=url;a.download=title.replace(/[\\/:*?"<>|]/g,"_")+".pdf";document.body.appendChild(a);a.click();a.remove()};
   chat.appendChild(button);scrollDown();
 }
-
 async function sendMessage(){
   const text=promptInput.value.trim();if(!text||isBusy)return;
   const wantsPDF=isPDFRequest(text);
   promptInput.value="";resizePrompt();addUser(text);currentChat.push({role:"user",text});
-  isBusy=true;$("sendBtn").disabled=true;$("status").textContent=wantsPDF?"Menyiapkan e-book...":"OneWorld sedang berpikir...";addTyping();
+  isBusy=true;$("sendBtn").disabled=true;$("status").textContent=wantsPDF?"Menyiapkan e-book...":"OneWorld sedang berpikir...";
+  addTyping();
   try{
-    $("typing")?.remove();
     if(wantsPDF){
       const book=await generateEbook(text);
-      $("status").textContent="Menyusun file PDF...";
-      const display=book.content;
+      removeTyping();
+      const display="E-book **"+book.title+"** selesai ditulis.\n\nNaskah berisi "+requestedChapterCount(text)+" bab, kata pengantar, dan kesimpulan. Saya sedang menyiapkan file PDF.";
       currentChat.push({role:"ai",text:display});await addAI(display,false);
-      $("status").textContent="Naskah selesai. Membuat PDF...";
       await createPDF(book.title,book.content);
       $("status").textContent="PDF berhasil dibuat. Tekan tombol Unduh PDF.";
     }else{
       const reply=await requestAI(text);
-      currentChat.push({role:"ai",text:reply});await addAI(reply,true);$("status").textContent="";
+      removeTyping();
+      currentChat.push({role:"ai",text:reply});await addAI(reply,true);
+      $("status").textContent="";
     }
   }catch(err){
-    $("typing")?.remove();const msg="Terjadi kesalahan: "+err.message;
-    currentChat.push({role:"ai",text:msg});await addAI(msg,false);$("status").textContent="Silakan coba lagi.";
-  }finally{saveHistory();isBusy=false;$("sendBtn").disabled=false;promptInput.focus()}
+    removeTyping();
+    const msg="Terjadi kesalahan: "+String(err.message||err);
+    currentChat.push({role:"ai",text:msg});await addAI(msg,false);
+    $("status").textContent="Silakan coba lagi.";
+  }finally{removeTyping();saveHistory();isBusy=false;$("sendBtn").disabled=false;promptInput.focus()}
 }
 $("sendBtn").onclick=sendMessage;
 function resizePrompt(){promptInput.style.height="40px";promptInput.style.height=Math.min(promptInput.scrollHeight,130)+"px"}
@@ -233,12 +234,50 @@ function openDrawer(){$("drawer").classList.add("open");$("overlay").classList.a
 function closeDrawer(){$("drawer").classList.remove("open");$("overlay").classList.remove("show")}
 $("menuBtn").onclick=openDrawer;$("closeBtn").onclick=closeDrawer;$("overlay").onclick=closeDrawer;
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2200)}
+function renderToolPage(title,description,tools,note){
+  chat.innerHTML="";leaveHome();
+  const page=document.createElement("section");page.className="tool-page";
+  const heading=document.createElement("h2");heading.textContent=title;
+  const intro=document.createElement("p");intro.textContent=description;
+  const grid=document.createElement("div");grid.className="tool-grid";
+  tools.forEach(tool=>{
+    const card=document.createElement("button");card.type="button";card.className="tool-card";
+    const name=document.createElement("strong");name.textContent=tool.name;
+    const detail=document.createElement("span");detail.textContent=tool.detail;
+    card.append(name,detail);
+    card.onclick=()=>{showHome();promptInput.value=tool.prompt;resizePrompt();sendMessage()};
+    grid.appendChild(card);
+  });
+  page.append(heading,intro,grid);
+  if(note){const n=document.createElement("div");n.className="tool-note";n.textContent=note;page.appendChild(n)}
+  chat.appendChild(page);$("main").scrollTop=0;
+}
 function showHistory(){
   chat.innerHTML="";leaveHome();
   if(!chats.length){addAI("Belum ada riwayat percakapan.",false);return}
   chats.forEach((c,i)=>{const r=document.createElement("div");r.className="row user";const b=document.createElement("button");b.className="item";b.textContent=(i+1)+". "+c.title;b.onclick=()=>{chat.innerHTML="";currentChat=c.items||[];currentChatId=c.id;currentChat.forEach(m=>m.role==="user"?addUser(m.text):addAI(m.text,false));scrollDown();closeDrawer()};r.appendChild(b);chat.appendChild(r)})
 }
-document.querySelectorAll("#drawer .item").forEach(it=>{it.addEventListener("click",()=>{document.querySelectorAll("#drawer .item").forEach(x=>x.classList.remove("active"));it.classList.add("active");closeDrawer();const p=it.dataset.page;if(p==="home"){showHome();return}if(p==="history"){showHistory();return}const label={explore:"Eksplorasi",features:"Fitur AI",settings:"Pengaturan",about:"Tentang OneWorld AI"}[p];toast(label+": segera hadir")})});
+const businessTools=[
+ {name:"Riset Pasar",detail:"Petakan calon pelanggan, kebutuhan, pesaing, dan peluang usaha.",prompt:"Bantu saya melakukan riset pasar untuk usaha kecil di Indonesia. Berikan segmen pelanggan, masalah yang mereka hadapi, pesaing yang perlu diperiksa, peluang, dan cara validasi murah. Jangan mengarang data statistik; tandai hal yang perlu diverifikasi."},
+ {name:"Rencana Bisnis",detail:"Susun model bisnis sederhana dan langkah memulainya.",prompt:"Buatkan rencana bisnis praktis untuk usaha kecil dengan modal terbatas. Susun target pelanggan, masalah yang diselesaikan, tawaran, cara mendapatkan pelanggan, kebutuhan biaya, risiko, dan rencana tindakan 30 hari. Tanyakan detail yang belum diketahui daripada mengarang."},
+ {name:"Konten Promosi",detail:"Buat ide konten dan naskah untuk media sosial.",prompt:"Buatkan kalender konten promosi 7 hari untuk usaha saya. Sertakan ide video pendek, hook, naskah, caption, ajakan bertindak, dan tujuan setiap konten. Jika jenis usaha belum disebutkan, tanyakan dahulu."},
+ {name:"Deskripsi Produk",detail:"Tulis deskripsi produk yang jelas dan meyakinkan tanpa klaim palsu.",prompt:"Bantu saya membuat deskripsi produk yang menarik dan jujur untuk toko online. Susun judul, manfaat, fitur, spesifikasi, siapa yang cocok membeli, FAQ, dan ajakan membeli. Tanyakan informasi produk yang belum tersedia."},
+ {name:"Analisis Harga",detail:"Bantu hitung harga jual, biaya, margin, dan titik impas.",prompt:"Bantu saya menghitung harga jual dan keuntungan produk. Minta saya memasukkan biaya bahan, kemasan, tenaga, ongkir yang ditanggung, biaya platform, dan harga pesaing. Tampilkan rumus, margin, dan titik impas; jangan mengasumsikan angka yang belum saya berikan."},
+ {name:"Laporan Penjualan",detail:"Ubah angka penjualan menjadi ringkasan dan tindakan berikutnya.",prompt:"Bantu saya menganalisis laporan penjualan. Minta data periode, jumlah pesanan, omzet, biaya, produk terjual, dan pengembalian. Setelah data diberikan, hitung laba perkiraan, tren, produk terlaris, dan tiga tindakan yang disarankan."}
+];
+const creatorTools=[
+ {name:"Buat E-book PDF",detail:"Susun e-book terstruktur dan siapkan file PDF untuk diunduh.",prompt:"Buatkan e-book PDF profesional berbahasa Indonesia tentang bisnis digital untuk pemula, 6 bab, dengan contoh dan langkah praktis."},
+ {name:"Ide Produk Digital",detail:"Cari ide produk berdasarkan kebutuhan calon pembeli.",prompt:"Bantu saya menemukan 10 ide produk digital sederhana untuk dijual kepada UMKM Indonesia. Untuk tiap ide, jelaskan masalah pelanggan, isi produk, contoh, dan cara menguji minat pembeli sebelum membuatnya."},
+ {name:"Paket Template UMKM",detail:"Rancang isi paket template promosi untuk satu jenis usaha.",prompt:"Bantu saya merancang paket 20 template promosi untuk UMKM. Mulai dengan menanyakan jenis usaha dan platform yang digunakan, lalu susun daftar desain, teks contoh, dan ukuran yang dibutuhkan."},
+ {name:"Naskah Video",detail:"Buat naskah video pendek untuk TikTok, Reels, atau Shorts.",prompt:"Buatkan 5 naskah video pendek untuk mempromosikan produk atau jasa saya. Tanyakan jenis produk dan target pelanggan terlebih dahulu jika belum tersedia."}
+];
+document.querySelectorAll("#drawer .item").forEach(it=>{it.addEventListener("click",()=>{document.querySelectorAll("#drawer .item").forEach(x=>x.classList.remove("active"));it.classList.add("active");closeDrawer();const p=it.dataset.page;if(p==="home"){showHome();return}if(p==="history"){showHistory();return}if(p==="features"){renderToolPage("OneWorld Business Studio","Pilih pekerjaan yang ingin dibantu OneWorld. Setiap alat menggunakan AI yang sudah terhubung pada aplikasi.",businessTools,"Catatan: ini adalah alat bantu berbasis AI, belum menjalankan toko atau transaksi secara otomatis. Periksa hasil dan data sebelum digunakan.");return}if(p==="explore"){renderToolPage("OneWorld Creator Studio","Mulai membuat produk dan materi pemasaran dari satu tempat.",creatorTools,"Fitur pembuatan PDF sudah terhubung dengan backend yang ada. Fitur gambar otomatis dan penerbitan ke toko belum tersedia.");return}if(p==="settings"){renderToolPage("Pengaturan OneWorld","Pengaturan dasar aplikasi.",[
+{name:"Mode terang / gelap",detail:"Gunakan tombol matahari di bagian atas untuk mengganti tema.",prompt:""},
+{name:"Riwayat percakapan",detail:"Riwayat disimpan secara lokal di browser perangkat ini.",prompt:""}
+],"Jangan masukkan kata sandi, kunci API, atau data pribadi sensitif ke dalam percakapan.");return}if(p==="about"){renderToolPage("Tentang OneWorld AI","OneWorld adalah proyek platform AI untuk membantu pekerjaan kreatif dan bisnis.",[
+{name:"AI Assistant",detail:"Tanyakan hal umum atau minta bantuan menyusun pekerjaan.",prompt:"Bantu saya menyusun daftar pekerjaan bisnis yang perlu diprioritaskan."},
+{name:"Business Studio",detail:"Riset, perencanaan, konten, harga, dan analisis penjualan.",prompt:"Bantu saya menentukan langkah bisnis paling sederhana untuk mendapatkan pelanggan pertama."}
+],"OneWorld masih dalam pengembangan. Hasil AI perlu diperiksa manusia; aplikasi belum melakukan pembayaran, menerbitkan iklan, atau mengelola pesanan secara mandiri.");return}})});
 $("darkSwitch").onclick=function(){const off=document.body.classList.toggle("light");this.textContent=off?"🌙":"☀️";this.setAttribute("aria-pressed",String(!off))};
 $("attachBtn").onclick=()=>$("fileInput").click();
 $("fileInput").onchange=()=>{const f=$("fileInput").files[0];if(f){promptInput.value+=(promptInput.value?" ":"")+"[Lampiran: "+f.name+"] ";resizePrompt()}promptInput.focus()};
