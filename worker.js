@@ -5,18 +5,20 @@ import {
 } from "pdf-lib";
 
 /* =====================================================
-   ONEWORLD AI — CLOUDFLARE WORKER
-   Chat API + PDF Generator
+   ONEWORLD AI — WORKER VERSION 3.0
+   CHAT + PDF GENERATOR
 ===================================================== */
 
 const APP_NAME = "OneWorld AI";
+const APP_VERSION = "3.0";
 
 const GEMINI_MODELS = [
   "gemini-3.5-flash-lite",
-  "gemini-3.5-flash"
+  "gemini-3.8-flash"
 ];
 
 const MAX_MESSAGE_LENGTH = 15000;
+const MAX_HISTORY_ITEMS = 12;
 const MAX_PDF_CONTENT = 180000;
 
 /* =====================================================
@@ -24,64 +26,83 @@ const MAX_PDF_CONTENT = 180000;
 ===================================================== */
 
 const SYSTEM_INSTRUCTION = `
-Kamu adalah OneWorld AI, asisten kecerdasan buatan
-yang membantu pengguna dari Indonesia dan seluruh dunia.
+Kamu adalah OneWorld AI.
 
 IDENTITAS:
-- Nama kamu adalah OneWorld AI.
+- Nama kamu OneWorld AI.
 - Jangan mengaku sebagai aplikasi AI lain.
-- Jawab menggunakan bahasa yang digunakan pengguna.
-- Gunakan bahasa yang jelas, alami, dan mudah dipahami.
+- Gunakan bahasa yang digunakan pengguna.
+- Berikan jawaban jelas, alami, dan mudah dipahami.
 
 KEMAMPUAN:
-- Membantu bisnis dan usaha digital.
-- Membuat ide dan produk digital.
-- Membuat ebook dan panduan praktis.
-- Membantu pemasaran dan penjualan.
-- Membantu pemrograman dan teknologi.
-- Membantu pembelajaran dan pekerjaan sehari-hari.
-- Memberikan solusi yang praktis dan terstruktur.
+1. Bisnis dan usaha digital.
+2. Pembuatan produk digital.
+3. Ebook dan panduan.
+4. Pemasaran dan penjualan.
+5. Pemrograman dan teknologi.
+6. Pembelajaran dan produktivitas.
 
 ATURAN:
-- Berikan jawaban yang berguna dan akurat.
+- Berikan informasi yang akurat.
 - Jangan mengarang fakta.
-- Jika tidak yakin, jelaskan keterbatasannya.
-- Jangan memberikan janji penghasilan pasti.
-- Hindari jawaban berulang dan tidak perlu.
-- Gunakan format yang rapi.
+- Jika tidak yakin, jelaskan.
+- Jangan menjanjikan penghasilan pasti.
+- Hindari pengulangan yang tidak diperlukan.
 
-ATURAN PEMBUATAN EBOOK DAN PDF:
+ATURAN KHUSUS EBOOK DAN PDF:
 
-Jika pengguna meminta ebook, buku, panduan, modul,
-atau materi untuk dijadikan PDF:
+Jika pengguna meminta ebook, buku, panduan, atau modul:
 
-1. Buat isi yang lengkap dan bermanfaat.
-2. Gunakan struktur yang konsisten.
-3. Gunakan judul BAB utama dengan format:
+1. Buat isi yang lengkap, praktis, dan terstruktur.
+2. Ikuti jumlah BAB yang diminta pengguna.
+3. Jangan membuat BAB tambahan tanpa alasan.
+4. Setiap BAB harus memiliki judul unik.
+5. Jangan mengulang judul BAB.
+6. Jangan mengulang isi yang sudah dijelaskan.
+7. Jangan membuat kesimpulan akhir lebih dari satu.
+8. Kesimpulan setiap BAB boleh dibuat sebagai subbab.
+9. Kesimpulan menyeluruh hanya dibuat satu kali di bagian akhir.
+10. Jangan membuat daftar isi sendiri.
+
+FORMAT WAJIB:
+
+# KATA PENGANTAR
 
 # BAB I: JUDUL BAB
-# BAB II: JUDUL BAB
-# BAB III: JUDUL BAB
-
-4. Gunakan subbab dengan format:
 
 ## 1.1 Judul Subbab
+
 ## 1.2 Judul Subbab
 
-5. Jangan menggunakan judul BAB untuk subbab.
-6. Jangan membuat daftar isi sendiri.
-   Daftar isi akan dibuat otomatis oleh sistem PDF.
-7. Setiap BAB harus memiliki penjelasan yang cukup.
-8. Sertakan contoh praktis jika relevan.
-9. Akhiri buku dengan kesimpulan.
-10. Hindari isi yang hanya berupa daftar singkat.
+# BAB II: JUDUL BAB
 
-Tujuan utama OneWorld AI adalah membantu pengguna
-mendapatkan solusi nyata dan menghasilkan karya berkualitas.
+## 2.1 Judul Subbab
+
+# BAB III: JUDUL BAB
+
+# KESIMPULAN
+
+ATURAN JUDUL:
+- Gunakan satu tanda # untuk judul BAB utama.
+- Gunakan dua tanda ## untuk subbab.
+- Jangan menggunakan format BAB untuk subbab.
+- Nomor BAB harus berurutan.
+- Jangan mengulang judul yang sama.
+
+KUALITAS ISI:
+- Berikan penjelasan mendalam.
+- Sertakan contoh nyata.
+- Sertakan langkah praktis.
+- Gunakan bahasa yang mudah dipahami.
+- Hindari paragraf yang terlalu pendek.
+- Pastikan isi setiap BAB relevan dengan judulnya.
+
+Tujuan OneWorld AI adalah menghasilkan karya yang
+bermanfaat, berkualitas, dan layak digunakan.
 `;
 
 /* =====================================================
-   CORS DAN RESPONSE
+   CORS
 ===================================================== */
 
 function corsHeaders() {
@@ -125,11 +146,10 @@ function cleanText(value) {
 }
 
 function cleanTitle(value) {
-  const title = cleanText(value)
+  return cleanText(value)
     .replace(/\s+/g, " ")
-    .trim();
-
-  return title.slice(0, 150) || "Dokumen OneWorld AI";
+    .slice(0, 150)
+    .trim() || "Dokumen OneWorld AI";
 }
 
 function normalizeKey(value) {
@@ -141,7 +161,7 @@ function normalizeKey(value) {
 }
 
 /* =====================================================
-   GEMINI RESPONSE PARSER
+   GEMINI RESPONSE
 ===================================================== */
 
 function extractGeminiText(result) {
@@ -202,7 +222,7 @@ async function handleChat(request, env) {
 
   if (!env.GEMINI_API_KEY) {
     return errorResponse(
-      "GEMINI_API_KEY belum dipasang di Cloudflare.",
+      "GEMINI_API_KEY belum dipasang.",
       500
     );
   }
@@ -228,13 +248,13 @@ async function handleChat(request, env) {
 
   if (message.length > MAX_MESSAGE_LENGTH) {
     return errorResponse(
-      "Pesan terlalu panjang. Silakan ringkas pesan kamu.",
+      "Pesan terlalu panjang.",
       413
     );
   }
 
   const history = Array.isArray(body.history)
-    ? body.history.slice(-12)
+    ? body.history.slice(-MAX_HISTORY_ITEMS)
     : [];
 
   let inputText = "";
@@ -252,6 +272,8 @@ async function handleChat(request, env) {
 
     if (!text) continue;
 
+    if (text.length > MAX_MESSAGE_LENGTH) continue;
+
     const label =
       role === "user" || role === "human"
         ? "Pengguna"
@@ -262,35 +284,50 @@ async function handleChat(request, env) {
 
   inputText += `Pengguna: ${message}`;
 
-  let lastError = "Layanan AI sedang tidak tersedia.";
+  let lastError = "Layanan AI tidak tersedia.";
 
   for (const model of GEMINI_MODELS) {
     try {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model,
-            input: inputText,
-            system_instruction: SYSTEM_INSTRUCTION,
-            generation_config: {
-              thinking_level: "low"
-            },
-            store: false
-          })
-        }
+      const controller = new AbortController();
+
+      const timeout = setTimeout(
+        () => controller.abort(),
+        60000
       );
+
+      let response;
+
+      try {
+        response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(env.GEMINI_API_KEY)}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              model,
+              input: inputText,
+              system_instruction: SYSTEM_INSTRUCTION,
+              generation_config: {
+                thinking_level: "low",
+                max_output_tokens: 8192
+              },
+              store: false
+            }),
+            signal: controller.signal
+          }
+        );
+      } finally {
+        clearTimeout(timeout);
+      }
 
       const result = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         lastError =
           result?.error?.message ||
-          `Gemini memberikan HTTP ${response.status}.`;
+          `Gemini HTTP ${response.status}`;
 
         if (
           [400, 401, 403, 404].includes(response.status)
@@ -311,12 +348,17 @@ async function handleChat(request, env) {
       return jsonResponse({
         success: true,
         app: APP_NAME,
+        version: APP_VERSION,
         model,
         reply: answer,
         response: answer
       });
+
     } catch (error) {
-      lastError = error.message || "Koneksi Gemini gagal.";
+      lastError =
+        error.name === "AbortError"
+          ? "Waktu tunggu koneksi AI habis."
+          : error.message || "Koneksi Gemini gagal.";
     }
   }
 
@@ -327,7 +369,7 @@ async function handleChat(request, env) {
 }
 
 /* =====================================================
-   PDF TEXT PARSER
+   MARKDOWN PARSER
 ===================================================== */
 
 function parseLine(raw) {
@@ -363,6 +405,10 @@ function parseLine(raw) {
     text
   };
 }
+
+/* =====================================================
+   CHAPTER DETECTION
+===================================================== */
 
 function romanToNumber(value) {
   const roman = String(value).toUpperCase();
@@ -405,7 +451,11 @@ function getChapterNumber(text) {
     ? Number(numberText)
     : romanToNumber(numberText);
 
-  if (!Number.isInteger(number) || number < 1) {
+  if (
+    !Number.isInteger(number) ||
+    number < 1 ||
+    number > 100
+  ) {
     return null;
   }
 
@@ -415,14 +465,20 @@ function getChapterNumber(text) {
   };
 }
 
-function isSpecialHeading(text) {
-  return /^(KATA PENGANTAR|PENDAHULUAN|KESIMPULAN|PENUTUP|DAFTAR PUSTAKA|LAMPIRAN)(?:\s*[:\-–—]\s*.+)?$/i.test(
+function isTocHeading(text) {
+  return /^DAFTAR\s+ISI(?:\s*\(LANJUTAN\))?$/i.test(
     text.trim()
   );
 }
 
-function isTocHeading(text) {
-  return /^DAFTAR\s+ISI(?:\s*\(LANJUTAN\))?$/i.test(
+function isSpecialHeading(text) {
+  return /^(KATA PENGANTAR|PENDAHULUAN|DAFTAR PUSTAKA|LAMPIRAN)$/i.test(
+    text.trim()
+  );
+}
+
+function isFinalConclusion(text) {
+  return /^KESIMPULAN(?:\s+AKHIR)?$/i.test(
     text.trim()
   );
 }
@@ -434,20 +490,30 @@ function cleanSubheading(text) {
 }
 
 /* =====================================================
-   PDF CONTENT PREPARATION
+   PREPARE DOCUMENT
 ===================================================== */
 
 function prepareContent(content) {
-  let lines = cleanText(content).split("\n");
+  const lines = cleanText(content).split("\n");
+
+  const parsedLines = lines.map(parseLine);
+
+  const lastConclusionIndex = parsedLines.reduce(
+    (found, item, index) =>
+      isFinalConclusion(item.text) ? index : found,
+    -1
+  );
 
   const output = [];
 
+  const seenChapterNumbers = new Set();
+  const seenMajorHeadings = new Set();
+
   let insideToc = false;
-  let hasStartedBody = false;
   let lastChapter = 0;
 
-  for (const raw of lines) {
-    const parsed = parseLine(raw);
+  for (let index = 0; index < parsedLines.length; index++) {
+    const parsed = parsedLines[index];
     const text = parsed.text;
 
     if (isTocHeading(text)) {
@@ -479,20 +545,72 @@ function prepareContent(content) {
 
     const chapter = getChapterNumber(text);
 
-    if (
-      chapter &&
-      parsed.level <= 1 &&
-      chapter.number > lastChapter
-    ) {
+    if (chapter && parsed.level <= 1) {
+      if (seenChapterNumbers.has(chapter.number)) {
+        const previous = output.find(
+          item =>
+            item.type === "chapter" &&
+            item.number === chapter.number
+        );
+
+        if (
+          previous &&
+          normalizeKey(previous.title) === normalizeKey(text)
+        ) {
+          continue;
+        }
+
+        output.push({
+          type: "subheading",
+          text: cleanSubheading(text)
+        });
+
+        continue;
+      }
+
+      if (chapter.number <= lastChapter) {
+        output.push({
+          type: "subheading",
+          text: cleanSubheading(text)
+        });
+
+        continue;
+      }
+
+      seenChapterNumbers.add(chapter.number);
       lastChapter = chapter.number;
-      hasStartedBody = true;
 
       output.push({
         type: "chapter",
-        text,
+        number: chapter.number,
         title: text,
-        key: normalizeKey(text)
+        key: normalizeKey(text),
+        text
       });
+
+      continue;
+    }
+
+    if (isFinalConclusion(text)) {
+      if (index === lastConclusionIndex) {
+        const key = "kesimpulan akhir";
+
+        if (!seenMajorHeadings.has(key)) {
+          seenMajorHeadings.add(key);
+
+          output.push({
+            type: "section",
+            title: "KESIMPULAN",
+            key,
+            text: "KESIMPULAN"
+          });
+        }
+      } else {
+        output.push({
+          type: "subheading",
+          text: "Kesimpulan"
+        });
+      }
 
       continue;
     }
@@ -501,13 +619,19 @@ function prepareContent(content) {
       isSpecialHeading(text) &&
       parsed.level <= 1
     ) {
-      hasStartedBody = true;
+      const key = normalizeKey(text);
+
+      if (seenMajorHeadings.has(key)) {
+        continue;
+      }
+
+      seenMajorHeadings.add(key);
 
       output.push({
         type: "section",
-        text,
         title: text,
-        key: normalizeKey(text)
+        key,
+        text
       });
 
       continue;
@@ -526,9 +650,18 @@ function prepareContent(content) {
       continue;
     }
 
+    if (/^\|[\s:-]+\|?$/.test(text)) {
+      continue;
+    }
+
+    const formattedText = text
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .replace(/\s*\|\s*/g, "  •  ");
+
     output.push({
       type: "paragraph",
-      text
+      text: formattedText
     });
   }
 
@@ -541,62 +674,34 @@ function prepareContent(content) {
 
 function wrapText(text, font, size, maxWidth) {
   const words = String(text).split(/\s+/);
+
   const lines = [];
 
   let current = "";
 
   for (const word of words) {
-    const test = current
+    const candidate = current
       ? `${current} ${word}`
       : word;
 
     if (
-      font.widthOfTextAtSize(test, size) <= maxWidth
+      font.widthOfTextAtSize(candidate, size) <= maxWidth
     ) {
-      current = test;
+      current = candidate;
     } else {
-      if (current) lines.push(current);
+      if (current) {
+        lines.push(current);
+      }
 
       current = word;
     }
   }
 
-  if (current) lines.push(current);
-
-  return lines.length ? lines : [""];
-}
-
-function drawTextBlock(
-  page,
-  text,
-  font,
-  size,
-  x,
-  y,
-  maxWidth,
-  color,
-  lineHeight
-) {
-  const lines = wrapText(
-    text,
-    font,
-    size,
-    maxWidth
-  );
-
-  for (const line of lines) {
-    page.drawText(line, {
-      x,
-      y,
-      size,
-      font,
-      color
-    });
-
-    y -= lineHeight;
+  if (current) {
+    lines.push(current);
   }
 
-  return y;
+  return lines.length ? lines : [""];
 }
 
 function drawFooter(page, font, pageNumber, totalPages) {
@@ -617,8 +722,13 @@ function drawFooter(page, font, pageNumber, totalPages) {
 
   const numberText = `${pageNumber} / ${totalPages}`;
 
+  const numberWidth = font.widthOfTextAtSize(
+    numberText,
+    8
+  );
+
   page.drawText(numberText, {
-    x: 510,
+    x: 547 - numberWidth,
     y: 27,
     size: 8,
     font,
@@ -627,7 +737,7 @@ function drawFooter(page, font, pageNumber, totalPages) {
 }
 
 /* =====================================================
-   PDF BODY GENERATOR
+   BODY PDF
 ===================================================== */
 
 async function createBodyPDF(content) {
@@ -648,13 +758,13 @@ async function createBodyPDF(content) {
   const maxWidth = width - margin * 2;
 
   const black = rgb(0.12, 0.15, 0.20);
-  const gray = rgb(0.36, 0.39, 0.45);
+  const gray = rgb(0.32, 0.35, 0.41);
   const blue = rgb(0.10, 0.30, 0.65);
 
   const blocks = prepareContent(content);
 
-  let page;
-  let y;
+  let page = null;
+  let y = 0;
 
   const headings = [];
 
@@ -678,23 +788,22 @@ async function createBodyPDF(content) {
     }
 
     if (block.type === "chapter") {
+      const size = 19;
+      const lineHeight = 25;
+
       const lines = wrapText(
         block.text,
         bold,
-        19,
+        size,
         maxWidth
       );
 
-      const required = lines.length * 25 + 22;
-
-      ensureSpace(required);
-
-      const actualPage = pdf.getPageCount();
+      ensureSpace(lines.length * lineHeight + 25);
 
       headings.push({
         title: block.title,
         key: block.key,
-        page: actualPage
+        page: pdf.getPageCount()
       });
 
       y -= 8;
@@ -703,35 +812,35 @@ async function createBodyPDF(content) {
         page.drawText(line, {
           x: margin,
           y,
-          size: 19,
+          size,
           font: bold,
           color: blue
         });
 
-        y -= 25;
+        y -= lineHeight;
       }
 
       y -= 12;
-
       continue;
     }
 
     if (block.type === "section") {
+      const size = 17;
+      const lineHeight = 23;
+
       const lines = wrapText(
         block.text,
         bold,
-        17,
+        size,
         maxWidth
       );
 
-      ensureSpace(lines.length * 23 + 20);
-
-      const actualPage = pdf.getPageCount();
+      ensureSpace(lines.length * lineHeight + 20);
 
       headings.push({
         title: block.title,
         key: block.key,
-        page: actualPage
+        page: pdf.getPageCount()
       });
 
       y -= 7;
@@ -740,28 +849,30 @@ async function createBodyPDF(content) {
         page.drawText(line, {
           x: margin,
           y,
-          size: 17,
+          size,
           font: bold,
           color: blue
         });
 
-        y -= 23;
+        y -= lineHeight;
       }
 
       y -= 10;
-
       continue;
     }
 
     if (block.type === "subheading") {
+      const size = 12;
+      const lineHeight = 17;
+
       const lines = wrapText(
         block.text,
         bold,
-        12,
+        size,
         maxWidth
       );
 
-      ensureSpace(lines.length * 17 + 12);
+      ensureSpace(lines.length * lineHeight + 15);
 
       y -= 4;
 
@@ -769,16 +880,15 @@ async function createBodyPDF(content) {
         page.drawText(line, {
           x: margin,
           y,
-          size: 12,
+          size,
           font: bold,
           color: black
         });
 
-        y -= 17;
+        y -= lineHeight;
       }
 
       y -= 5;
-
       continue;
     }
 
@@ -789,10 +899,8 @@ async function createBodyPDF(content) {
       maxWidth
     );
 
-    ensureSpace(20);
-
     for (const line of lines) {
-      if (y < 58) {
+      if (y < 65) {
         newPage();
       }
 
@@ -817,7 +925,236 @@ async function createBodyPDF(content) {
 }
 
 /* =====================================================
-   FINAL PDF GENERATOR
+   COVER PAGE
+===================================================== */
+
+function createCover(pdf, title, bold, regular) {
+  const width = 595.28;
+  const height = 841.89;
+
+  const margin = 52;
+
+  const page = pdf.addPage([
+    width,
+    height
+  ]);
+
+  page.drawRectangle({
+    x: 0,
+    y: 0,
+    width,
+    height,
+    color: rgb(0.035, 0.065, 0.14)
+  });
+
+  page.drawCircle({
+    x: width - 70,
+    y: height - 110,
+    size: 120,
+    color: rgb(0.08, 0.20, 0.42),
+    opacity: 0.55
+  });
+
+  page.drawText("ONEWORLD AI", {
+    x: margin,
+    y: height - 110,
+    size: 13,
+    font: bold,
+    color: rgb(0.55, 0.73, 1)
+  });
+
+  let titleSize = 29;
+
+  let titleLines = wrapText(
+    title,
+    bold,
+    titleSize,
+    width - margin * 2
+  );
+
+  while (titleLines.length > 7 && titleSize > 19) {
+    titleSize -= 1;
+
+    titleLines = wrapText(
+      title,
+      bold,
+      titleSize,
+      width - margin * 2
+    );
+  }
+
+  let y = height - 340;
+
+  for (const line of titleLines) {
+    page.drawText(line, {
+      x: margin,
+      y,
+      size: titleSize,
+      font: bold,
+      color: rgb(1, 1, 1)
+    });
+
+    y -= titleSize + 12;
+  }
+
+  page.drawLine({
+    start: { x: margin, y: y - 15 },
+    end: { x: margin + 100, y: y - 15 },
+    thickness: 3,
+    color: rgb(0.25, 0.55, 1)
+  });
+
+  page.drawText("Panduan dan Materi Pembelajaran", {
+    x: margin,
+    y: y - 48,
+    size: 11,
+    font: regular,
+    color: rgb(0.76, 0.81, 0.90)
+  });
+
+  page.drawText("Dibuat dengan OneWorld AI", {
+    x: margin,
+    y: 75,
+    size: 9,
+    font: regular,
+    color: rgb(0.65, 0.72, 0.83)
+  });
+
+  return page;
+}
+
+/* =====================================================
+   TABLE OF CONTENTS
+===================================================== */
+
+function paginateTOC(entries, font, width, margin) {
+  const pages = [];
+
+  const maxHeight = 650;
+  const titleHeight = 125;
+  const lineHeight = 18;
+
+  let current = [];
+  let usedHeight = titleHeight;
+
+  for (const entry of entries) {
+    const lines = wrapText(
+      entry.title,
+      font,
+      10,
+      width - margin * 2 - 50
+    );
+
+    const required = lines.length * lineHeight + 8;
+
+    if (
+      usedHeight + required > maxHeight &&
+      current.length
+    ) {
+      pages.push(current);
+      current = [];
+      usedHeight = titleHeight;
+    }
+
+    current.push({
+      ...entry,
+      lines
+    });
+
+    usedHeight += required;
+  }
+
+  if (current.length || pages.length === 0) {
+    pages.push(current);
+  }
+
+  return pages;
+}
+
+function drawTOCPage(pdf, entries, font, bold) {
+  const width = 595.28;
+  const height = 841.89;
+  const margin = 52;
+
+  const blue = rgb(0.08, 0.24, 0.52);
+  const black = rgb(0.12, 0.15, 0.20);
+  const gray = rgb(0.40, 0.43, 0.49);
+
+  const page = pdf.addPage([
+    width,
+    height
+  ]);
+
+  page.drawText("DAFTAR ISI", {
+    x: margin,
+    y: height - 75,
+    size: 22,
+    font: bold,
+    color: blue
+  });
+
+  page.drawLine({
+    start: { x: margin, y: height - 90 },
+    end: { x: width - margin, y: height - 90 },
+    thickness: 1.2,
+    color: rgb(0.88, 0.92, 0.98)
+  });
+
+  let y = height - 125;
+
+  if (!entries.length) {
+    page.drawText(
+      "Tidak ada judul utama yang terdeteksi.",
+      {
+        x: margin,
+        y,
+        size: 11,
+        font,
+        color: gray
+      }
+    );
+  }
+
+  for (const entry of entries) {
+    for (let i = 0; i < entry.lines.length; i++) {
+      const line = entry.lines[i];
+
+      page.drawText(line, {
+        x: margin,
+        y,
+        size: 10,
+        font: i === 0 ? bold : font,
+        color: black
+      });
+
+      if (i === 0) {
+        const pageText = String(entry.finalPage);
+
+        const pageWidth = font.widthOfTextAtSize(
+          pageText,
+          10
+        );
+
+        page.drawText(pageText, {
+          x: width - margin - pageWidth,
+          y,
+          size: 10,
+          font,
+          color: gray
+        });
+      }
+
+      y -= 18;
+    }
+
+    y -= 8;
+  }
+
+  return page;
+}
+
+/* =====================================================
+   FINAL PDF
 ===================================================== */
 
 async function generatePDF(title, content) {
@@ -836,229 +1173,72 @@ async function generatePDF(title, content) {
     StandardFonts.HelveticaBold
   );
 
-  const width = 595.28;
-  const height = 841.89;
-
-  const margin = 52;
-
-  const blue = rgb(0.08, 0.24, 0.52);
-  const lightBlue = rgb(0.88, 0.92, 0.98);
-  const black = rgb(0.12, 0.15, 0.20);
-  const gray = rgb(0.40, 0.43, 0.49);
-
-  /* COVER */
-
-  const cover = finalPDF.addPage([
-    width,
-    height
-  ]);
-
-  cover.drawRectangle({
-    x: 0,
-    y: 0,
-    width,
-    height,
-    color: rgb(0.035, 0.065, 0.14)
-  });
-
-  cover.drawCircle({
-    x: width - 70,
-    y: height - 110,
-    size: 120,
-    color: rgb(0.08, 0.20, 0.42),
-    opacity: 0.55
-  });
-
-  cover.drawText("ONEWORLD AI", {
-    x: margin,
-    y: height - 110,
-    size: 13,
-    font: bold,
-    color: rgb(0.55, 0.73, 1)
-  });
-
-  const titleLines = wrapText(
+  createCover(
+    finalPDF,
     title,
     bold,
-    29,
-    width - margin * 2
+    regular
   );
 
-  let titleSize = 29;
-
-  if (titleLines.length > 6) {
-    titleSize = 23;
-  }
-
-  let titleY = height - 340;
-
-  for (const line of wrapText(
-    title,
-    bold,
-    titleSize,
-    width - margin * 2
-  )) {
-    cover.drawText(line, {
-      x: margin,
-      y: titleY,
-      size: titleSize,
-      font: bold,
-      color: rgb(1, 1, 1)
-    });
-
-    titleY -= titleSize + 12;
-  }
-
-  cover.drawLine({
-    start: { x: margin, y: titleY - 15 },
-    end: { x: margin + 100, y: titleY - 15 },
-    thickness: 3,
-    color: rgb(0.25, 0.55, 1)
-  });
-
-  cover.drawText("Panduan dan Materi Pembelajaran", {
-    x: margin,
-    y: titleY - 48,
-    size: 11,
-    font: regular,
-    color: rgb(0.76, 0.81, 0.90)
-  });
-
-  cover.drawText("Dibuat dengan OneWorld AI", {
-    x: margin,
-    y: 75,
-    size: 9,
-    font: regular,
-    color: rgb(0.65, 0.72, 0.83)
-  });
-
-  /* TABLE OF CONTENTS */
-
-  const tocEntries = headings.filter(
-    (item, index, array) =>
-      array.findIndex(
-        other => other.key === item.key
-      ) === index
+  const tocPages = paginateTOC(
+    headings,
+    regular,
+    595.28,
+    52
   );
 
-  const tocLinesPerEntry = tocEntries.map(item => ({
+  /*
+    Nomor halaman final:
+    1 = Sampul
+    Berikutnya = Seluruh halaman daftar isi
+    Sisanya = Isi buku
+  */
+
+  const tocPageCount = tocPages.length;
+
+  const finalEntries = headings.map(item => ({
     ...item,
-    lines: wrapText(
-      item.title,
-      regular,
-      10,
-      width - margin * 2 - 45
-    )
+    finalPage: 1 + tocPageCount + item.page
   }));
 
-  const maxLinesPerPage = 34;
+  const entriesByKey = new Map(
+    finalEntries.map(item => [
+      item.key,
+      item
+    ])
+  );
 
-  const tocPages = [];
+  const finalTOCPages = paginateTOC(
+    finalEntries,
+    regular,
+    595.28,
+    52
+  );
 
-  let currentEntries = [];
-  let currentLineCount = 0;
+  /*
+    Pagination harus tetap sama setelah nomor halaman
+    ditambahkan. Jika jumlah halaman berubah, hitung ulang.
+  */
 
-  for (const entry of tocLinesPerEntry) {
-    const needed = entry.lines.length;
+  const stableTOCPages = finalTOCPages;
 
-    if (
-      currentLineCount + needed > maxLinesPerPage &&
-      currentEntries.length
-    ) {
-      tocPages.push(currentEntries);
-      currentEntries = [];
-      currentLineCount = 0;
-    }
-
-    currentEntries.push(entry);
-    currentLineCount += needed;
+  for (const entries of stableTOCPages) {
+    drawTOCPage(
+      finalPDF,
+      entries,
+      regular,
+      bold
+    );
   }
-
-  if (currentEntries.length || tocPages.length === 0) {
-    tocPages.push(currentEntries);
-  }
-
-  for (const entries of tocPages) {
-    const tocPage = finalPDF.addPage([
-      width,
-      height
-    ]);
-
-    tocPage.drawText("DAFTAR ISI", {
-      x: margin,
-      y: height - 75,
-      size: 22,
-      font: bold,
-      color: blue
-    });
-
-    tocPage.drawLine({
-      start: { x: margin, y: height - 90 },
-      end: { x: width - margin, y: height - 90 },
-      thickness: 1.2,
-      color: lightBlue
-    });
-
-    let y = height - 125;
-
-    if (!entries.length) {
-      tocPage.drawText(
-        "Daftar isi belum tersedia.",
-        {
-          x: margin,
-          y,
-          size: 11,
-          font: regular,
-          color: gray
-        }
-      );
-    }
-
-    for (const entry of entries) {
-      for (let i = 0; i < entry.lines.length; i++) {
-        const line = entry.lines[i];
-
-        tocPage.drawText(line, {
-          x: margin,
-          y,
-          size: 10,
-          font: i === 0 ? bold : regular,
-          color: black
-        });
-
-        if (i === 0) {
-          const pageText = String(
-            entry.page + 1
-          );
-
-          tocPage.drawText(pageText, {
-            x: width - margin - 15,
-            y,
-            size: 10,
-            font: regular,
-            color: gray
-          });
-        }
-
-        y -= 17;
-      }
-
-      y -= 5;
-    }
-  }
-
-  /* COPY BODY PAGES */
 
   const copiedPages = await finalPDF.copyPages(
     bodyPDF,
     bodyPDF.getPageIndices()
   );
 
-  for (const copiedPage of copiedPages) {
-    finalPDF.addPage(copiedPage);
+  for (const page of copiedPages) {
+    finalPDF.addPage(page);
   }
-
-  /* PAGE NUMBERS */
 
   const totalPages = finalPDF.getPageCount();
 
@@ -1082,7 +1262,7 @@ async function generatePDF(title, content) {
 }
 
 /* =====================================================
-   PDF API
+   PDF ENDPOINT
 ===================================================== */
 
 async function handlePDF(request) {
@@ -1115,7 +1295,7 @@ async function handlePDF(request) {
 
   if (content.length > MAX_PDF_CONTENT) {
     return errorResponse(
-      "Isi dokumen terlalu panjang untuk diproses.",
+      "Isi dokumen terlalu panjang.",
       413
     );
   }
@@ -1129,7 +1309,7 @@ async function handlePDF(request) {
     const filename = title
       .replace(/[^a-zA-Z0-9_-]/g, "_")
       .replace(/_+/g, "_")
-      .slice(0, 80);
+      .slice(0, 80) || "oneworld";
 
     return new Response(pdfBytes, {
       status: 200,
@@ -1137,11 +1317,12 @@ async function handlePDF(request) {
         ...corsHeaders(),
         "Content-Type": "application/pdf",
         "Content-Disposition":
-          `attachment; filename="${filename || "oneworld"}.pdf"`,
+          `attachment; filename="${filename}.pdf"`,
         "Content-Length": String(pdfBytes.length),
         "Cache-Control": "no-store"
       }
     });
+
   } catch (error) {
     return errorResponse(
       "Gagal membuat PDF: " +
@@ -1171,7 +1352,7 @@ export default {
       return jsonResponse({
         status: "ok",
         app: APP_NAME,
-        version: "2.0"
+        version: APP_VERSION
       });
     }
 
